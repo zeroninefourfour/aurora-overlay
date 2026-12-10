@@ -43,7 +43,7 @@ declare -A GIT_CRATES=(
 )
 
 RUST_MIN_VER="1.89.0"
-RUST_REQ_USE="rust-src,rust_sysroots_aarch64_unknown_none
+RUST_REQ_USE="rust-src,rust_sysroots_aarch64_unknown_none"
 inherit cargo
 
 COMMIT="5dcf62d0bf28e42c0e3f4ece44908643ffd40837"
