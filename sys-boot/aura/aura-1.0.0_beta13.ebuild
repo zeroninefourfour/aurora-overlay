@@ -43,7 +43,7 @@ declare -A GIT_CRATES=(
 )
 
 RUST_MIN_VER="1.89.0"
-RUST_REQ_USE="rust-src"
+RUST_REQ_USE="rust-src,rust_sysroots_aarch64_unknown_none
 inherit cargo
 
 COMMIT="5dcf62d0bf28e42c0e3f4ece44908643ffd40837"
@@ -61,7 +61,6 @@ IUSE="clang"
 
 BDEPEND="
 	dev-build/make
-	dev-lang/rust[rust-src]
 	clang? ( llvm-core/clang )
 "
 RDEPEND="
@@ -71,9 +70,9 @@ RDEPEND="
 "
 
 src_prepare() {
-	if [[ ! -d "${BROOT}"/usr/lib/rustlib/aarch64-unknown-none-softfloat/ ]]; then
+if [[ ! -d "$("${RUSTC}" --print target-libdir --target=aarch64-unknown-none-softfloat)" ]]; then
 		eerror "aarch64-unknown-none-softfloat Rust target is not installed!"
-		eerror "Rebuild dev-lang/rust with that target, as for sys-boot/m1n1."
+		eerror "Rebuild dev-lang/rust or dev-lang/rust-bin with USE=rust_sysroots_aarch64_unknown_none."
 		die "Rust target dependency not met: aarch64-unknown-none-softfloat"
 	fi
 	[[ -f src/ctxr_exec.c && ! -f src/monitor.c ]] || \
