@@ -21,7 +21,7 @@ upstream `aurora-silicon/alarm-aurora`. Base layer required:
 | Boot chain (Stage 2) | Aura (m1n1 fork) + U-Boot + early-KMS | `sys-boot/aura`, `sys-boot/uboot-aurora`, `sys-apps/aurora-boot` (dracut `98aurora-early-kms`) |
 | Wi-Fi / BT / peripheral firmware | Extracted from your own macOS | `sys-firmware/asahi-firmware` (`::asahi`), `sys-firmware/aurora-firmware`, `sys-firmware/aurora-wifi-firmware` |
 | Networking | NetworkManager + WoL wake fix | `net-misc/networkmanager-aurora` |
-| Audio & speaker protection | UCM + DSP graphs + protection daemon | `media-libs/alsa-ucm-conf-aurora`, `media-libs/aurora-audio`, `media-sound/speakerguardd-v2` (or `sys-apps/speakersafetyd` — enable only one) |
+| Audio & speaker protection | UCM + DSP graphs + protection daemon + tuning fetcher | `media-libs/alsa-ucm-conf-aurora`, `media-libs/aurora-audio`, `media-sound/speakerguardd-v2`, `media-sound/aurora-speaker-upgrade` (`app-arch/lzfse`), or legacy `sys-apps/speakersafetyd` — enable only one |
 | **SEP & Touch ID** | libfprint/fprintd + xART + PAM + FIDO2/SSH/LUKS2 | `@aurora-sep` (`sys-auth/aurora-sep`, `libfprint-aurora`, `fprintd-aurora`, `aurora-xart`, `aurora-touchid-rearm`, `aurora-sep-host-state`, `aurora-fido`, `aurora-sep-sk`, `aurora-sep-luks`) |
 | **Apple Neural Engine (ANE)** | Kernel `DRM_ACCEL_ANE` + userspace tools & MIL compiler | `@aurora-ane` (`dev-util/omarchy-ane-tools`, `dev-util/mil-hwx-compiler`) |
 | **Hardware & platform tools** | NVRAM/bless/BT/Wi-Fi sync, ALS, camera denoise, HDMI-CEC, udev/oomd fixes, AirDrop, eGPU | `@aurora-tools` (`aurora-bless`, `aurora-system-fixes`, `aurora-kbd-light`, `aurora-camera-denoise`, `aurora-cec`, `aurora-diag`), plus opt-in `net-wireless/omdrop-awdl`, `x11-misc/aurora-nvidia-egpu`, `aurora-m5-platform-config`, `aurora-neo-platform-config` |
@@ -172,13 +172,13 @@ For GPU LLM inference (e.g. `llama.cpp`), `media-libs/mesa-aurora` provides Vulk
 Running built-in speakers unprotected can physically damage them.
 Enable **only one** speaker protection daemon:
 
-- **New stack (`media-sound/speakerguardd-v2`)**: in-graph LV2 speaker protection (`speakerguardd 1.0`, replaces `speakersafetyd`). Apply the Aurora PipeWire patches first, then:
+- **New stack (`media-sound/speakerguardd-v2` + `media-sound/aurora-speaker-upgrade`)**: in-graph LV2 speaker protection (`speakerguardd 1.0`, replaces `speakersafetyd`). `aurora-speaker-upgrade` pulls in `app-arch/lzfse` and `speakerguardd-v2`, fetches your Mac's Apple audio tuning bundle from the pinned macOS restore image, extracts calibration, runs the silent self-check, and switches the speakers over. Apply the Aurora PipeWire patches first, then:
   ```sh
-  sudo emerge -av media-sound/speakerguardd-v2
-  sudo systemctl enable --now speakerguardd-v2.service speakerguardd-v2-seat.path speakerguardd-v2-mic.service
-  sudo systemctl enable speakerguardd-v2-sleep.service
-  systemctl --user enable --now speakerguardd-v2-graph.service speakerguardd-v2-session.service
+  sudo emerge -av media-sound/aurora-speaker-upgrade
+  sudo aurora-speaker-upgrade --check   # dry run: fetch, compile & self-check
+  sudo aurora-speaker-upgrade           # switch speakers if self-check passes
   ```
+  (Or enable `aurora-speaker-upgrade.service` for boot-time migration, and `speakerguardd-v2.{service,seat.path,mic.service,sleep.service}` + user `speakerguardd-v2-{graph,session}.service`.)
 - **Legacy stack**: `sys-apps/speakersafetyd` + `sys-apps/speakersafetyd-aurora-profiles`.
 
 ### Hardware & platform tools (`@aurora-tools`)
