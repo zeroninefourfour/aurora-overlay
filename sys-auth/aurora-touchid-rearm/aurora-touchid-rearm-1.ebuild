@@ -35,7 +35,7 @@ src_test() {
 }
 
 src_install() {
-	emake install 		DESTDIR="${D}" 		LIBEXECDIR="${EPREFIX}/usr/libexec" 		PAMDIR="$(getpam_mod_dir)" 		PAMCONFDIR="${EPREFIX}/usr/lib/pam.d" 		UNITDIR="$(systemd_get_systemunitdir)" 		SYSCONFDIR="${EPREFIX}/etc" 		DOCDIR="${EPREFIX}/usr/share/doc/${PF}"
+	emake install 		DESTDIR="${D}" 		LIBEXECDIR="${EPREFIX}/usr/libexec" 		PAMDIR="$(getpam_mod_dir)" 		PAMCONFDIR="${EPREFIX}/etc/pam.d" 		UNITDIR="$(systemd_get_systemunitdir)" 		SYSCONFDIR="${EPREFIX}/etc" 		DOCDIR="${EPREFIX}/usr/share/doc/${PF}"
 
 	insinto /usr/lib/systemd/system-preset
 	newins - 80-aurora-touchid-rearm.preset <<-EOF
