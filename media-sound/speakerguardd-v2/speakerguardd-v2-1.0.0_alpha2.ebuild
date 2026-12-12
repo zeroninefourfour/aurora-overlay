@@ -72,7 +72,7 @@ RDEPEND="
 	${PYTHON_DEPS}
 	media-libs/aurora-audio
 	media-sound/alsa-utils
-	media-video/pipewire
+	media-video/pipewire[lv2]
 	sys-apps/systemd
 	sys-apps/util-linux[caps]
 	!sys-apps/speakersafetyd
@@ -123,9 +123,9 @@ src_install() {
 	doexe "${target_dir}/speakerguardd"
 	dobin "${target_dir}/aurora-speaker-tuning"
 
-	insinto /usr/lib/lv2/sgv2.lv2
+	insinto /usr/$(get_libdir)/lv2/sgv2.lv2
 	doins crates/sgv2-lv2/lv2/sgv2.lv2/*.ttl
-	exeinto /usr/lib/lv2/sgv2.lv2
+	exeinto /usr/$(get_libdir)/lv2/sgv2.lv2
 	doexe "${target_dir}/libsgv2_lv2.so"
 
 	exeinto "${lx}"
@@ -153,6 +153,9 @@ src_install() {
 	systemd_douserunit \
 		speakerguardd-v2-session.service \
 		speakerguardd-v2-graph.service
+
+	dosym ../speakerguardd-v2-graph.service "$(systemd_get_userunitdir)/pipewire.service.wants/speakerguardd-v2-graph.service"
+	dosym ../speakerguardd-v2-session.service "$(systemd_get_userunitdir)/pipewire.service.wants/speakerguardd-v2-session.service"
 
 	dodoc README.md docs/DESIGN.md docs/NEW-PLATFORM.md packaging/etc/speakerguardd.conf.example
 }
