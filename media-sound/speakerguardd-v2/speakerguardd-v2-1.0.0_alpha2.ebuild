@@ -74,6 +74,7 @@ RDEPEND="
 	media-sound/alsa-utils
 	media-video/pipewire
 	sys-apps/systemd
+	sys-apps/util-linux[caps]
 	!sys-apps/speakersafetyd
 "
 BDEPEND="${PYTHON_DEPS}"

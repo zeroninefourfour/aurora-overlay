@@ -28,7 +28,7 @@ RDEPEND="
 	media-sound/alsa-utils
 	media-sound/speakerguardd-v2
 	sys-apps/systemd
-	sys-apps/util-linux
+	sys-apps/util-linux[caps]
 "
 BDEPEND="${PYTHON_DEPS}"
 
