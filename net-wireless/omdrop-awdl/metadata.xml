@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>zeroninefourfour@users.noreply.github.com</email>
+		<name>gentoo-aurora contributors</name>
+	</maintainer>
+	<longdescription>AirDrop over firmware-native AWDL (awdl0) userspace helpers and receiver for Apple Silicon Macs.</longdescription>
+</pkgmetadata>

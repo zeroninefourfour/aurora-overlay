@@ -1,0 +1,3 @@
+# 4K userspace page-size launcher and x86/x86-64 FEX emulation on 16K kernels
+sys-apps/aurora-userpages
+app-emulation/fex-emu-aurora

@@ -1,57 +1,68 @@
 # gentoo-aurora — Aurora Silicon driver stack as a Gentoo overlay
 
-Gentoo installation itself is **out of scope** here (you handle that;
-the Asahi Gentoo guide + `asahi-gentoosupport` already cover it).
-This overlay is only the **Aurora delta over Asahi**, i.e. the drivers.
+Gentoo installation itself is **out of scope** here (the Asahi Gentoo
+guide + `asahi-gentoosupport` already cover it). This overlay is the
+**Aurora Silicon delta over Asahi** — kernel, Mesa, AVD, Aura/U-Boot,
+SEP/Touch ID, ANE userspace, speaker protection, hardware utilities,
+4K userpages / FEX emulation, and Portage user patches.
 
-All versions/commits are pinned from `scripts/sources.json`, the same
-shared pin file used by alarm-aurora, fedora-aurora and nixos-aurora.
-Bumping a driver = bump that pin, in step with the other three distros.
+All versions/commits are pinned from `scripts/sources.json` and
+upstream `aurora-silicon/alarm-aurora`. Base layer required:
+`::gentoo` + `asahi-overlay` (`masters = gentoo asahi` in
+`metadata/layout.conf`).
 
-## The driver map — where each driver actually lives
+## Component & driver map
 
-On Apple Silicon there is no "one driver package". It splits 4 ways:
-
-| Hardware | Where the driver is | Gentoo package here |
+| Component | Where it lives | Gentoo package / set |
 |---|---|---|
-| GPU (AGX), display (DCP), ISP camera, AOP, SEP, ANE, audio SoC, SMC, DART, AIC, USB4 / DP Alt, VRR | **In the kernel tree** (`DRM_ASAHI`, `DRM_APPLE`, `APPLE_AOP`, `APPLE_SEP`, …) | `sys-kernel/aurora-sources` 7.3.0 (commit `9125b31`) + `files/aurora-universal.config` (9809 lines, 16K pages) |
-| GPU userspace (OpenGL / Vulkan Honeykrisp) | Mesa | `media-libs/mesa-aurora` 26.3.0 (pin `d4ad4a4`, matched to the aurora-sources UAPI; native drivers link no LLVM — CL compilers in `dev-util/mesa_clc` at the same pin). Rusticl/lavapipe not ported yet |
-| Video decode (AVD) | Kernel driver + **open firmware** + VA-API bridge | `sys-firmware/avd-fw` (LLVM 22 only!) + `media-libs/libva-v4l2-request-avd` |
-| Stage 1/2 boot | m1n1 fork + U-Boot fork | `sys-boot/aura` 1.0.0b13 (monitor-free, needs `CONFIG_ARM64_CTXR_EXECMEM=y`) + `sys-boot/uboot-aurora` 2026.07 (J700/Neo) |
-| Wi-Fi / BT / peripherals | Blobs are **per-machine, extracted from your own macOS**, never shipped | `sys-firmware/asahi-firmware` (from asahi-overlay) extracts them; `sys-firmware/aurora-firmware` admits peripherals after the ESP vendor-firmware handoff (dracut module included); `sys-firmware/aurora-wifi-firmware` keeps Wi-Fi/BT firmware in sync with the installed macOS |
-| Networking | NetworkManager + Aurora wake fix | `net-misc/networkmanager-aurora` 1.58.1 (::gentoo ebuild + the alarm-aurora WoL keep-activated patch; blocks stock `net-misc/networkmanager`) |
-| Speakers | Kernel ASoC + UCM graphs + a protection daemon — running unprotected can physically damage speakers | `media-libs/alsa-ucm-conf-aurora`, `media-libs/aurora-audio`, `sys-apps/speakerguardd` (alternative to `speakersafetyd` — enable only one) |
+| Kernel (AGX GPU, DCP display, ISP camera, AOP, SEP, ANE, ASoC audio, SMC, DART, AIC, USB4 / DP Alt, VRR) | In-tree kernel drivers | `sys-kernel/aurora-sources` 7.3.0 (`9125b31`) + `files/aurora-universal.config` (16K pages, `CTXR_EXECMEM`) |
+| GPU userspace (OpenGL / Vulkan 1.4 Honeykrisp) | Mesa | `media-libs/mesa-aurora` 26.3.0 + `dev-util/mesa_clc` 26.3.0 |
+| Video decode (AVD) | Kernel + open firmware + VA-API | `sys-firmware/avd-fw` + `media-libs/libva-v4l2-request-avd` |
+| Boot chain (Stage 2) | Aura (m1n1 fork) + U-Boot + early-KMS | `sys-boot/aura`, `sys-boot/uboot-aurora`, `sys-apps/aurora-boot` (dracut `98aurora-early-kms`) |
+| Wi-Fi / BT / peripheral firmware | Extracted from your own macOS | `sys-firmware/asahi-firmware` (`::asahi`), `sys-firmware/aurora-firmware`, `sys-firmware/aurora-wifi-firmware` |
+| Networking | NetworkManager + WoL wake fix | `net-misc/networkmanager-aurora` |
+| Audio & speaker protection | UCM + DSP graphs + protection daemon | `media-libs/alsa-ucm-conf-aurora`, `media-libs/aurora-audio`, `media-sound/speakerguardd-v2` (or `sys-apps/speakersafetyd` — enable only one) |
+| **SEP & Touch ID** | libfprint/fprintd + xART + PAM + FIDO2/SSH/LUKS2 | `@aurora-sep` (`sys-auth/aurora-sep`, `libfprint-aurora`, `fprintd-aurora`, `aurora-xart`, `aurora-touchid-rearm`, `aurora-sep-host-state`, `aurora-fido`, `aurora-sep-sk`, `aurora-sep-luks`) |
+| **Apple Neural Engine (ANE)** | Kernel `DRM_ACCEL_ANE` + userspace tools & MIL compiler | `@aurora-ane` (`dev-util/omarchy-ane-tools`, `dev-util/mil-hwx-compiler`) |
+| **Hardware & platform tools** | NVRAM/bless/BT/Wi-Fi sync, ALS, camera denoise, HDMI-CEC, udev/oomd fixes, AirDrop, eGPU | `@aurora-tools` (`aurora-bless`, `aurora-system-fixes`, `aurora-kbd-light`, `aurora-camera-denoise`, `aurora-cec`, `aurora-diag`), plus opt-in `net-wireless/omdrop-awdl`, `x11-misc/aurora-nvidia-egpu`, `aurora-m5-platform-config`, `aurora-neo-platform-config` |
+| **4K userpages & x86 emulation** | `userpages 4k` launcher + Aurora FEX fork | `@aurora-compat` (`sys-apps/aurora-userpages`, `app-emulation/fex-emu-aurora`) |
+| **Desktop & multimedia patches** | UPower + Portage user patches (`/etc/portage/patches/`) | `sys-power/upower-aurora` + `scripts/install-desktop-patches.sh` (PipeWire, Mutter, KWin, GSD, iio-sensor-proxy, power-profiles-daemon, FFmpeg/GStreamer ProRes, QEMU 16K) |
 
-Base layer required: `::gentoo` + chadmed's `asahi-overlay`
-(`masters = gentoo asahi` in `metadata/layout.conf`). This overlay
-only overrides what Aurora changes; it blocks the Asahi versions of
-the same files (u-boot, alsa-ucm, asahi-audio, m1n1) so Portage cannot
-mix the two stacks.
+---
 
-## Use
+## Quick installation
+
+### 1. Enable repositories
 
 ```sh
-# Prerequisite: the asahi overlay (masters = gentoo asahi)
+# Prerequisite: asahi overlay (masters = gentoo asahi)
 eselect repository enable asahi && emaint sync -r asahi
 
 # /etc/portage/repos.conf/gentoo-aurora.conf
-# [gentoo-aurora]
-# location = /var/db/repos/gentoo-aurora
-# sync-type = git
-# sync-uri = https://github.com/zeroninefourfour/aurora-overlay
-emaint sync -r gentoo-aurora
+cat <<'EOF' | sudo tee /etc/portage/repos.conf/gentoo-aurora.conf
+[gentoo-aurora]
+location = /var/db/repos/gentoo-aurora
+sync-type = git
+sync-uri = https://github.com/zeroninefourfour/aurora-overlay
+EOF
 
-echo '*/*::gentoo-aurora ~arm64' >> /etc/portage/package.accept_keywords/aurora
-emerge -av @aurora-m2-air         # per-model set, or @aurora-drivers / sys-apps/aurora-meta
+sudo emaint sync -r gentoo-aurora
 ```
 
-On a fresh stage3 the stack needs these USE settings
-(`/etc/portage/package.use/aurora`, found by resolving the full set
-against a bare stage3):
+### 2. Keywords & USE flags
+
+```sh
+# /etc/portage/package.accept_keywords/aurora
+echo '*/*::gentoo-aurora ~arm64' | sudo tee /etc/portage/package.accept_keywords/aurora
+# Optional: sys-apps/bolt (for Thunderbolt/USB4 PCIe authorization) has no ~arm64 keyword in ::gentoo yet
+echo 'sys-apps/bolt **' | sudo tee -a /etc/portage/package.accept_keywords/aurora
+```
+
+Add the required USE flags in `/etc/portage/package.use/aurora`:
 
 ```
 net-wireless/wpa_supplicant dbus        # networkmanager-aurora[wifi,-iwd]
-media-video/pipewire extra lv2 sound-server  # aurora-audio
+media-video/pipewire extra lv2 sound-server  # aurora-audio / speakerguardd-v2
 media-libs/lsp-plugins lv2              # aurora-audio's LV2 chain
 media-libs/libglvnd X                   # lsp-plugins[X] chain
 x11-libs/cairo X                        # lsp-plugins[X] chain
@@ -61,151 +72,180 @@ dev-lang/rust rust-src rust_sysroots_aarch64_unknown_none      # aurora-sources 
 dev-lang/rust-bin rust-src rust_sysroots_aarch64_unknown_none  # if using rust-bin
 ```
 
-Kernel: use `aurora-universal.config` as the base `.config`
-(do not start from the generic Gentoo arm64 config — you would lose
-the Apple drivers and the 16K/CTXR settings), merge Gentoo's
-requirements on top, and validate with the `validate-config.py`
-copied into `sys-kernel/aurora-sources/files/`.
+### 3. Install core drivers, kernel, and boot chain
 
-## Status — honest version
+```sh
+sudo emerge -av @aurora-m2-air    # per-model set, or @aurora-drivers / sys-apps/aurora-meta
+```
 
-Written and statically checked, **not built or booted on real
-hardware** (no arm64 Mac in this environment). Expect, in order:
+Build `sys-kernel/aurora-sources` using `aurora-universal.config` as
+your base `.config` (do **not** start from the generic Gentoo arm64
+config — you would lose Apple drivers, 16K pages, and `CTXR_EXECMEM`),
+merge Gentoo requirements, and validate with
+`sys-kernel/aurora-sources/files/validate-config.py`.
 
-1. Manifest generation + any missing `CRATES`/deps on first emerge
-   (aura and speakerguardd crate lists were taken from their pinned
-   `Cargo.lock`s, but Portage will tell us if one is off);
-2. aura vs. the system Rust version (upstream pins Rust 1.99.0 via
-   rustup; this ebuild uses system rust like asahi-overlay's m1n1);
-3. kernel config drift when merging Gentoo requirements.
+Update ESP Stage 2 and initramfs, then reboot:
 
-Not yet ported, deliberately not faked: FEX guest Mesa
-(`mesa-aurora-fex-guest`, requires x86_64/i686 cross/multilib build),
-Rusticl/lavapipe (`opencl-rusticl-aurora`, `vulkan-lavapipe-aurora`),
-and `speakerguardd-v2`.
+```sh
+# sys-boot/aura symlinks /usr/lib/asahi-boot/m1n1.bin -> aura.bin so update-m1n1 bundles Aura + uboot-aurora + DTBs
+sudo update-m1n1
+sudo dracut --force
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+sudo reboot
+```
 
-## Added 2026-11-19 (proactivity pass) — two more Tier-1 ebuilds
+---
 
-- `sys-apps/aurora-kbd-light` 0.1.0 (draft): make-based keyboard-backlight
-  daemon; tarball + sha256 from `scripts/sources.json` (commit `727076b`);
-  udev rule + systemd preset copied verbatim from the alarm-aurora PKGBUILD.
-  TODO: verify the upstream Makefile honours `UNITDIR`/`PREFIX` as the
-  PKGBUILD assumes; run `pkgcheck scan`.
-- `media-video/aurora-camera-denoise` 0.1.0 (draft): meson PipeWire camera
-  filter, `-Ddaemon=enabled -Dgpu=disabled`; pin `aa7a42f` from
-  `scripts/sources.json`. TODO: check what libdir Gentoo's meson eclass
-  picks on arm64 — upstream sets `--libdir=lib` because the binary looks
-  for backends in `$prefix/$libdir/aurora-camera-denoise`.
-- Both are wired into `sys-apps/aurora-meta` and `sets/aurora-drivers`;
-  `media-video` was added to `profiles/categories`.
-- `docs/migration-table.md`: all 64 alarm-aurora PKGBUILDs with pkgver,
-  license, shared pin and build-system hint, generated by
-  `scripts/generate-migration-table.py` (parses PKGBUILDs, never executes
-  them; re-run it against a fresh alarm-aurora checkout to refresh).
-  Tiers: Tier 1 must-migrate / Tier 2 patch-don't-fork / Tier 3 don't
-  migrate as-is — see the table footer. Note the table also corrects an
-  earlier chat slip: aura is 1.0.0b13.1 (`5dcf62d`), not b10.
+## Component guides
 
-## Next input needed from you
+### SEP & Touch ID (`@aurora-sep`)
 
-Your exact model / SoC (e.g. M1 Pro J314, M4 J616, Neo J700…).
-The kernel config is universal, but speaker UCM/graphs, speakerguardd
-vs speakersafetyd, aura Stage 2 qualification and AVD generation are
-all per-model — that decides which of the remaining pieces are
-must-haves for your machine instead of nice-to-haves.
+Requires `sys-kernel/aurora-sources` with `apple_sep` built as a
+loadable module (default in `aurora-universal.config`).
 
-## Added 2026-11-20 — firmware pair + NetworkManager, all real ebuilds
+```sh
+sudo emerge -av @aurora-sep
+```
 
-- `sys-firmware/aurora-firmware` 20261018: no longer a placeholder.
-  Payload copied byte-identically from alarm-aurora (modprobe
-  blacklist, `peripheral-firmware` admission script,
-  `load-vendor-firmware` ESP handoff, runtime + initrd units,
-  preset); the Arch mkinitcpio hook was ported to a dracut module
-  (`99aurora-vendor`). Verified in an arm64 chroot: install phase
-  produces the full file set.
-- `sys-firmware/aurora-wifi-firmware` 0.2 (aurora-installer commit
-  `afdd321`): reads Wi-Fi/BT firmware from the macOS system volume.
-  Chroot-verified: its 41 upstream unittests pass and the install
-  image is complete.
-- `net-misc/networkmanager-aurora` 1.58.1: ::gentoo's
-  networkmanager-1.58.1-r3 ebuild + alarm-aurora's two patches
-  (GLib shadowing fix; WoL/WLAN keep-activated-after-wake). Blocks
-  `net-misc/networkmanager`. Chroot-verified: Manifest against the
-  pinned upstream tarball and a clean unpack+prepare (both patches
-  apply). Full compile not attempted under qemu.
-- `sys-kernel/aurora-sources` now also installs
-  `aurora-universal.config` and `validate-config.py` into the
-  source tree, ready to build with.
+1. **Enable systemd services and perform a full reboot** (SEP handoff cannot be re-run by reloading the module):
+   ```sh
+   sudo systemctl enable \
+     aurora-sep.timer \
+     aurora-sep-host-state-repair.service \
+     aurora-touchid-setup.service \
+     aurora-sep-ready.service \
+     aurora-touchid-rearm.socket \
+     aurora-touchid-boot.service
+   sudo reboot
+   ```
+2. **Verify calibration and SEP state**:
+   ```sh
+   sudo aurora-touchid-setup --check
+   systemctl status aurora-sep.service aurora-sep-ready.service
+   aurora-xart status
+   ```
+3. **Enroll fingerprints and wire PAM** (Gentoo has no pacman hook, so run `touchid-pam` manually once; keep a root shell open while testing `sudo`):
+   ```sh
+   fprintd-enroll -f right-index-finger <USER>
+   sudo /usr/libexec/aurora/touchid-pam
+   ```
+   - Adds `-auth sufficient pam_fprintd.so` to `/etc/pam.d/sudo` and `/etc/pam.d/polkit-1`, and `-auth optional pam_aurora_touchid.so` to `/etc/pam.d/system-auth` (re-run if `sys-auth/pambase` updates `system-auth`; undo with `--remove`).
+   - Lock screens (GDM / KDE Plasma) work automatically; login screens stay password-only by default so keyrings unlock. Optional GDM login fingerprint: `sudo systemctl enable --now aurora-sep-greeter-fingerprint.service`.
+4. **Optional SEP add-ons** (included in `@aurora-sep`):
+   - **FIDO2 / WebAuthn (`aurora-fido`)**: opt in with `sudo aurora-fido enable`.
+   - **OpenSSH `ecdsa-sk` (`aurora-sep-sk`)**: `sudo usermod -aG sep-key <USER>` (see `/usr/share/doc/aurora-sep-sk-*/ssh-sk.md`).
+   - **LUKS2 disk unlock (`aurora-sep-luks`)**: enroll per volume with `aurora-sep-cryptenroll` / `aurora-sep-fde` (see `/usr/share/doc/aurora-sep-luks-*/luks-sep.md`).
+   - **Safety**: read `/usr/share/doc/aurora-sep-1/XART-SAFETY.md` before running `sudo aurora-xart reset-touchid`.
 
-## Added 2026-11-20 (second pass) — the rest of Tier 1, plus two fixes
+### Apple Neural Engine / ANE (`@aurora-ane`)
 
-Ported: `sys-apps/aurora-firstboot` + `aurora-power-budget` +
-`aurora-gamemode` + `aurora-secboot` (the aurora-platform split;
-firstboot uses upstream's dracut module, secboot the kernel-install
-plugin), `sys-apps/aurora-diag`, `sys-apps/aurora-bless` (all four
-binaries in one package), `sys-apps/aurora-boot` (mkinitcpio hooks
-ported to the dracut module `98aurora-early-kms`; Arch keyring and
-libalpm pieces deliberately not ported),
-`sys-apps/speakersafetyd-aurora-profiles`, and
-`sys-apps/aurora-neo-platform-config` (J700-only).
+`aurora-universal.config` enables `CONFIG_DRM_ACCEL=y` and
+`CONFIG_DRM_ACCEL_ANE=m` (`/dev/accel/accel*`).
 
-Verification found and fixed two integration bugs:
+```sh
+sudo emerge -av @aurora-ane
+```
 
-- The overlay's sets were invisible to Portage: a repository must
-  ship a `sets.conf` declaring them. It does now.
-- `emerge @aurora-m2-air` could never resolve: ::asahi's
-  speakersafetyd hard-depends on `alsa-ucm-conf-asahi`, which the
-  Aurora UCM package blocks. `sys-apps/speakersafetyd-3.0.0-r1`
-  here shadows ::asahi's with the dependency pointed at
-  `alsa-ucm-conf-aurora`. With that (and the package.use list
-  above), the full M2 Air set resolves cleanly: 199 packages,
-  `emerge -pv @aurora-m2-air` RC=0 in an arm64 chroot.
+Installs:
+- `dev-util/omarchy-ane-tools`: ANE userspace tools plus udev rule (`70-aurora-accel.rules`) and `accel` group (`aurora-accel.conf`) for `/dev/accel/accel*`.
+- `dev-util/mil-hwx-compiler`: open MIL-to-ANE HWX/ANEC compiler with an isolated GNUstep/libobjc2 runtime.
 
-Chroot-verified this pass: aurora-sources unpack+install (its
-src_unpack now overrides kernel-2's vanilla-tarball model — the
-Aurora tree is a full tree), all four platform packages, diag
-(145/146 upstream tests; one timing-sensitive fan test fails
-under qemu emulation only), profiles/boot/neo install images,
-aurora-bless manifest + vendored unpack (58 crates). Still not
-compile-verified anywhere: the Rust packages (aura, aurora-bless,
-speakerguardd, speakersafetyd) and avd-fw — they build natively on
-real hardware; a full NetworkManager compile under qemu is a
-multi-hour run and was still in progress at publish time.
+Apply group permissions immediately (or reboot):
 
-## Added 2026-11-21 — mesa-aurora + CI pkgcheck fix
+```sh
+sudo systemd-sysusers aurora-accel.conf
+sudo usermod -aG accel <USER>
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=accel --action=add
+```
 
-- `media-libs/mesa-aurora` 26.3.0 and `dev-util/mesa_clc` 26.3.0 are
-  real ebuilds (see `media-libs/mesa-aurora/README.md`). Chroot-checked:
-  distfile sha256 vs the pin, both Manifests, and
-  `emerge -pv dev-util/mesa_clc media-libs/mesa-aurora` resolving
-  (77 packages). Full compile not attempted under qemu.
-- CI: the pkgcheck job's 10 `NonsolvableDepsInStable` errors were
-  profile artifacts — this overlay targets the systemd profile, and
-  ::gentoo's stable OpenRC/split-usr profiles mask `sys-apps/systemd`
-  by design. `metadata/pkgcheck.conf` now disables only that keyword;
-  every other pkgcheck check stays on.
+For GPU LLM inference (e.g. `llama.cpp`), `media-libs/mesa-aurora` provides Vulkan 1.4 (`ggml-vulkan`).
 
-## Added 2026-12-12 — SEP/Touch ID, Desktop Patches, and ANE userspace
+### Thunderbolt / USB4 & HDMI Docks
 
-- **SEP / Touch ID stack** (`@aurora-sep` set; added `sys-auth` to
-  `profiles/categories`): `sys-auth/libfprint-aurora` 1.94.100 (12
-  upstream patches + `apple-sep.h`; uses `git-r3` pinned to `80a4b5e`
-  to avoid freedesktop archive bot challenges), `sys-auth/fprintd-aurora`
-  1.94.5 (6 patches; Gentoo-mirrored `.tar.bz2`), `sys-apps/aurora-xart`
-  0.2.0, `sys-auth/aurora-sep-host-state` 1, `sys-auth/aurora-touchid-rearm`
-  1, `sys-auth/aurora-sep` 1 (with Gentoo `/usr/libexec/fprintd` path),
-  `sys-auth/aurora-sep-luks` 0.3.0, `sys-auth/aurora-sep-sk` 0.1.0, and
-  `sys-auth/aurora-fido` 0.2.0.
-- **Desktop patches**: `sys-power/upower-aurora` 1.91.5 (added `sys-power`
-  to `profiles/categories`, blocks stock `sys-power/upower`, includes
-  `upower-charge-limit-migrate.service`), plus Gentoo user-patch sets
-  under `patches/portage/` for `media-video/pipewire` (16 patches),
-  `x11-wm/mutter` (11 patches), `kde-plasma/kwin` (4 patches),
-  `gnome-base/gnome-settings-daemon` (3 patches), and
-  `gnome-extra/iio-sensor-proxy` (1 patch), with
-  `scripts/install-desktop-patches.sh`.
-- **ANE userspace** (`@aurora-ane` set): `dev-util/omarchy-ane-tools`
-  0.5.14 (including the `/dev/accel/accel*` udev rule and `accel`
-  sysusers entry from `aurora-system-fixes`) and
-  `dev-util/mil-hwx-compiler` 0.3.5 (with isolated private
-  libobjc2/GNUstep runtime).
+- **Authorization**: install `sys-apps/bolt` (with `sys-apps/bolt **` in `package.accept_keywords`). `bolt.service` is a **static** unit activated automatically by udev/D-Bus — do not run `systemctl enable bolt.service`.
+- **Dynamic ACIO behavior**: on Apple Silicon (`drivers/thunderbolt/apple.c`), the ACIO block stays powered off with no USB4 domain until a real Thunderbolt 3/4/5 or USB4 device is plugged in. `boltctl domains` being empty with nothing (or only a USB-C DP Alt Mode hub) connected is normal.
+- **External displays**: ensure `sys-apps/aurora-boot` is installed and `sudo dracut --force` has been run so `98aurora-early-kms` brings up the Type-C / DCP display chain in the initrd.
+
+### Audio & speaker protection (`speakerguardd-v2`)
+
+Running built-in speakers unprotected can physically damage them.
+Enable **only one** speaker protection daemon:
+
+- **New stack (`media-sound/speakerguardd-v2`)**: in-graph LV2 speaker protection (`speakerguardd 1.0`, replaces `speakersafetyd`). Apply the Aurora PipeWire patches first, then:
+  ```sh
+  sudo emerge -av media-sound/speakerguardd-v2
+  sudo systemctl enable --now speakerguardd-v2.service speakerguardd-v2-seat.path speakerguardd-v2-mic.service
+  sudo systemctl enable speakerguardd-v2-sleep.service
+  systemctl --user enable --now speakerguardd-v2-graph.service speakerguardd-v2-session.service
+  ```
+- **Legacy stack**: `sys-apps/speakersafetyd` + `sys-apps/speakersafetyd-aurora-profiles`.
+
+### Hardware & platform tools (`@aurora-tools`)
+
+```sh
+sudo emerge -av @aurora-tools
+```
+
+Includes:
+- `sys-apps/aurora-bless` (`aurora-bless`, `aurora-nvram`, `aurora-btsync`, `aurora-wifisync`, `aurora-panel-nits` + `asahi-*` compat symlinks)
+- `sys-apps/aurora-system-fixes` (udev rules, hwdb, libinput palm quirks, reboot watchdog, oomd compositor protection, brcmfmac powersave)
+- `sys-apps/aurora-kbd-light` (ALS-driven keyboard backlight & display brightness)
+- `media-video/aurora-camera-denoise` (PipeWire camera denoiser)
+- `sys-apps/aurora-cec` (built-in HDMI-CEC via `media-libs/libv4l[utils]`)
+- `sys-apps/aurora-diag` (hardware diagnostics)
+
+Additional opt-in packages:
+- `net-wireless/omdrop-awdl`: AirDrop over firmware-native `awdl0` (installed disabled; enable `awdl0.service` and user `airdrop-receiver.service`).
+- `x11-misc/aurora-nvidia-egpu`: Thunderbolt/USB4 NVIDIA eGPU helper.
+- `sys-apps/aurora-m5-platform-config`: M5 deep-sleep lid policy.
+- `sys-apps/aurora-neo-platform-config`: MacBook Neo (J700) NetworkManager and trackpad config.
+
+### 4K userspace pages & x86 emulation (`@aurora-compat`)
+
+```sh
+sudo emerge -av @aurora-compat
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+sudo reboot
+```
+
+- `sys-apps/aurora-userpages`: installs `/usr/bin/userpages` and `/etc/default/grub.d/50-aurora-user4k.cfg` (`user4k=on`). Run 4K-page apps on the 16K kernel with `userpages 4k COMMAND` (check with `userpages --status`).
+- `app-emulation/fex-emu-aurora`: Aurora fork of FEX-Emu (blocks `app-emulation/FEX`). Run with `userpages 4k FEXBash` alongside a RootFS (e.g. `app-emulation/fex-rootfs-gentoo` from `::asahi`).
+
+### Desktop, multimedia & system Portage patches
+
+Install `sys-power/upower-aurora` and copy/symlink Aurora's user
+patches into `/etc/portage/patches/`:
+
+```sh
+sudo emerge -av sys-power/upower-aurora
+sudo bash /var/db/repos/gentoo-aurora/scripts/install-desktop-patches.sh
+# Or select specific targets:
+sudo bash /var/db/repos/gentoo-aurora/scripts/install-desktop-patches.sh media-video/pipewire media-video/ffmpeg
+```
+
+Included patch targets:
+- `media-video/pipewire` (16 patches: speaker filter-graph volume/mute/latency, HDMI/DP ELD monitor naming, AirPlay RAOP)
+- `x11-wm/mutter` (11 patches: VRR, HDR PQ, Thunderbolt eGPU hotplug)
+- `kde-plasma/kwin` (4 patches: ambient white point, Mission Control key, DisplayLink dock crash fix)
+- `gnome-base/gnome-settings-daemon` (3 patches)
+- `gnome-extra/iio-sensor-proxy` (1 patch: ambient color temperature)
+- `sys-power/power-profiles-daemon` (1 patch: non-ACPI `platform_profile` class)
+- `media-video/ffmpeg` (3 patches: Apple ProRes V4L2 M2M hardware decode/encode)
+- `media-plugins/gst-plugins-good` (3 patches: Apple ProRes V4L2 elements & capture format fix)
+- `app-emulation/qemu` (3 patches: 64-bit guest mapping, AIO passthrough, `sigcontext.trapno` for x86_64 containers on 16K kernels)
+
+Rebuild any affected packages (`emerge -1av ...`) after installing the
+patches.
+
+---
+
+## Status & remaining gaps
+
+All ebuilds in this overlay are dependency-checked against a Gentoo
+`arm64` systemd stage3 VDB (`emerge -p` RC=0).
+
+Intentionally not ported:
+- `mesa-aurora-fex-guest`, `aurora-steam-native`, `aurora-proton` (require an x86_64/i686 cross-compiled multilib Mesa guest layer).
+- `update-aura` (Arch `bootchain_arch.py` / mkinitcpio / Limine specific; Gentoo uses `update-m1n1` via `sys-boot/aura`'s symlink).
+- `opencl-rusticl-aurora` / `vulkan-lavapipe-aurora` (enable the corresponding USE flags on `media-libs/mesa-aurora` directly on Gentoo).

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Aurora desktop user patches into /etc/portage/patches/.
+# Install Aurora desktop, multimedia, and system user patches into /etc/portage/patches/.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,9 +12,9 @@ usage() {
 	cat <<'EOF'
 Usage: install-desktop-patches.sh [--copy|--symlink] [category/package ...]
 
-Installs Aurora desktop patches from patches/portage/ into /etc/portage/patches/
+Installs Aurora patches from patches/portage/ into /etc/portage/patches/
 (or $PORTAGE_PATCHES_DIR). If no category/package arguments are given, all
-available desktop patch sets are installed.
+available patch sets are installed.
 
 Available targets:
   media-video/pipewire
@@ -22,6 +22,10 @@ Available targets:
   kde-plasma/kwin
   gnome-base/gnome-settings-daemon
   gnome-extra/iio-sensor-proxy
+  sys-power/power-profiles-daemon
+  media-video/ffmpeg
+  media-plugins/gst-plugins-good
+  app-emulation/qemu
 EOF
 }
 
@@ -41,6 +45,10 @@ if [[ ${#TARGETS[@]} -eq 0 ]]; then
 		kde-plasma/kwin
 		gnome-base/gnome-settings-daemon
 		gnome-extra/iio-sensor-proxy
+		sys-power/power-profiles-daemon
+		media-video/ffmpeg
+		media-plugins/gst-plugins-good
+		app-emulation/qemu
 	)
 fi
 

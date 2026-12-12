@@ -1,0 +1,7 @@
+# Aurora Apple Silicon hardware & platform utilities
+sys-apps/aurora-bless
+sys-apps/aurora-system-fixes
+sys-apps/aurora-kbd-light
+media-video/aurora-camera-denoise
+sys-apps/aurora-cec
+sys-apps/aurora-diag

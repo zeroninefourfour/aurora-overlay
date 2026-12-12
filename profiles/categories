@@ -1,10 +1,14 @@
+app-emulation
 dev-util
 media-libs
+media-sound
 media-video
 net-misc
+net-wireless
 sys-apps
 sys-auth
 sys-boot
 sys-firmware
 sys-kernel
 sys-power
+x11-misc

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>zeroninefourfour@users.noreply.github.com</email>
+		<name>gentoo-aurora contributors</name>
+	</maintainer>
+	<longdescription>Aurora Apple Silicon udev rules (including /dev/accel ANE permissions, GPU render-only, trackpad haptics), hwdb, libinput quirks, and systemd/oomd drop-ins.</longdescription>
+</pkgmetadata>

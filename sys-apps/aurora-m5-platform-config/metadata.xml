@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>zeroninefourfour@users.noreply.github.com</email>
+		<name>gentoo-aurora contributors</name>
+	</maintainer>
+	<longdescription>Lid policy service for kernel-selected deep sleep on M5 Apple Silicon Macs.</longdescription>
+</pkgmetadata>

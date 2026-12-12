@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>zeroninefourfour@users.noreply.github.com</email>
+		<name>gentoo-aurora contributors</name>
+	</maintainer>
+	<longdescription>Aurora Silicon fork of FEX-Emu usermode x86/x86-64 emulator for ARM64 with 4K userpages support.</longdescription>
+	<use>
+		<flag name="qt6">Build the Qt6 FEXConfig GUI</flag>
+	</use>
+</pkgmetadata>
