@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+	<longdescription>
+		Virtual FIDO2/U2F authenticator backed by Apple Silicon Touch ID and the Secure Enclave for WebAuthn, OpenSSH, and pam_u2f.
+	</longdescription>
+</pkgmetadata>

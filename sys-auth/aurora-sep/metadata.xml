@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/linux</remote-id>
+	</upstream>
+	<longdescription>
+		Apple Secure Enclave (SEP) and Touch ID integration scripts, systemd units, modprobe rules, suspend ordering drop-ins, and Touch ID setup tooling for Aurora Silicon Macs.
+	</longdescription>
+</pkgmetadata>

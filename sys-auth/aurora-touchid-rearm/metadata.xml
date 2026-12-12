@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+	<longdescription>
+		PAM module and systemd socket helper that re-arms Apple Silicon Touch ID after password authentication following boot or lockout.
+	</longdescription>
+</pkgmetadata>

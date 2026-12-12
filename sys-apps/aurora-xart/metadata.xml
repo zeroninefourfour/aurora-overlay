@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-xart</remote-id>
+	</upstream>
+	<longdescription>
+		CLI tools to inspect and manage the Linux side of Apple Secure Enclave (SEP) and xART state on Apple Silicon Macs.
+	</longdescription>
+</pkgmetadata>

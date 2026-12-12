@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/upower</remote-id>
+	</upstream>
+	<use>
+		<flag name="ios">Enable support for Apple iOS devices via libimobiledevice</flag>
+	</use>
+	<longdescription>
+		UPower fork carrying Aurora Silicon macsmc kernel battery time reporting and one-shot migration of legacy macsmc-battery charge limits.
+	</longdescription>
+</pkgmetadata>

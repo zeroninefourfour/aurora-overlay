@@ -77,10 +77,10 @@ hardware** (no arm64 Mac in this environment). Expect, in order:
    rustup; this ebuild uses system rust like asahi-overlay's m1n1);
 3. kernel config drift when merging Gentoo requirements.
 
-Not yet ported, deliberately not faked: SEP userspace
-(`aurora-sep*`, `aurora-fido`, `aurora-xart`, Touch ID/libfprint),
-ANE userspace (`omarchy-ane-tools`, `mil-hwx-compiler`), FEX guest
-Mesa, and the desktop patches (mutter/kwin/pipewire/…).
+Not yet ported, deliberately not faked: FEX guest Mesa
+(`mesa-aurora-fex-guest`, requires x86_64/i686 cross/multilib build),
+Rusticl/lavapipe (`opencl-rusticl-aurora`, `vulkan-lavapipe-aurora`),
+and `speakerguardd-v2`.
 
 ## Added 2026-11-19 (proactivity pass) — two more Tier-1 ebuilds
 
@@ -182,3 +182,28 @@ multi-hour run and was still in progress at publish time.
   ::gentoo's stable OpenRC/split-usr profiles mask `sys-apps/systemd`
   by design. `metadata/pkgcheck.conf` now disables only that keyword;
   every other pkgcheck check stays on.
+
+## Added 2026-12-12 — SEP/Touch ID, Desktop Patches, and ANE userspace
+
+- **SEP / Touch ID stack** (`@aurora-sep` set; added `sys-auth` to
+  `profiles/categories`): `sys-auth/libfprint-aurora` 1.94.100 (12
+  upstream patches + `apple-sep.h`; uses `git-r3` pinned to `80a4b5e`
+  to avoid freedesktop archive bot challenges), `sys-auth/fprintd-aurora`
+  1.94.5 (6 patches; Gentoo-mirrored `.tar.bz2`), `sys-apps/aurora-xart`
+  0.2.0, `sys-auth/aurora-sep-host-state` 1, `sys-auth/aurora-touchid-rearm`
+  1, `sys-auth/aurora-sep` 1 (with Gentoo `/usr/libexec/fprintd` path),
+  `sys-auth/aurora-sep-luks` 0.3.0, `sys-auth/aurora-sep-sk` 0.1.0, and
+  `sys-auth/aurora-fido` 0.2.0.
+- **Desktop patches**: `sys-power/upower-aurora` 1.91.5 (added `sys-power`
+  to `profiles/categories`, blocks stock `sys-power/upower`, includes
+  `upower-charge-limit-migrate.service`), plus Gentoo user-patch sets
+  under `patches/portage/` for `media-video/pipewire` (16 patches),
+  `x11-wm/mutter` (11 patches), `kde-plasma/kwin` (4 patches),
+  `gnome-base/gnome-settings-daemon` (3 patches), and
+  `gnome-extra/iio-sensor-proxy` (1 patch), with
+  `scripts/install-desktop-patches.sh`.
+- **ANE userspace** (`@aurora-ane` set): `dev-util/omarchy-ane-tools`
+  0.5.14 (including the `/dev/accel/accel*` udev rule and `accel`
+  sysusers entry from `aurora-system-fixes`) and
+  `dev-util/mil-hwx-compiler` 0.3.5 (with isolated private
+  libobjc2/GNUstep runtime).

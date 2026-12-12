@@ -1,0 +1,10 @@
+# Apple Secure Enclave (SEP) & Touch ID userspace stack
+sys-apps/aurora-xart
+sys-auth/libfprint-aurora
+sys-auth/fprintd-aurora
+sys-auth/aurora-sep-host-state
+sys-auth/aurora-touchid-rearm
+sys-auth/aurora-sep
+sys-auth/aurora-sep-luks
+sys-auth/aurora-sep-sk
+sys-auth/aurora-fido

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+	<longdescription>
+		LUKS2 cryptsetup token plugin, enrollment utilities, and PAM password sync helper for sealing and unlocking LUKS2 volumes with the Apple Secure Enclave.
+	</longdescription>
+</pkgmetadata>

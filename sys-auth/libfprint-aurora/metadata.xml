@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">aurora-silicon/aurora-sep-userspace</remote-id>
+	</upstream>
+	<use>
+		<flag name="examples">Build example GTK+ applications</flag>
+	</use>
+	<longdescription>
+		libfprint patched with the Aurora Apple Secure Enclave (SEP) Touch ID driver, lid-switch gating, lockout reason reporting, and DATA_FULL handling. Blocks stock sys-auth/libfprint.
+	</longdescription>
+</pkgmetadata>

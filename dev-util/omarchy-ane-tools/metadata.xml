@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">joshuaswarren/omarchy-ane</remote-id>
+	</upstream>
+	<longdescription>
+		Userspace runner, smoke test, firmware fetcher, and /dev/accel udev/sysusers policy for the in-kernel Apple Neural Engine (ANE) driver on Apple Silicon Macs.
+	</longdescription>
+</pkgmetadata>

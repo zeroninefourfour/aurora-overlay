@@ -3,6 +3,8 @@ media-libs
 media-video
 net-misc
 sys-apps
+sys-auth
 sys-boot
 sys-firmware
 sys-kernel
+sys-power

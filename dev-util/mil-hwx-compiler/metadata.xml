@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">joshuaswarren/mil-hwx-compiler</remote-id>
+	</upstream>
+	<longdescription>
+		Open-source MIL to Apple Neural Engine HWX/ANEC compiler with a private isolated libobjc2/GNUstep ARC runtime.
+	</longdescription>
+</pkgmetadata>
