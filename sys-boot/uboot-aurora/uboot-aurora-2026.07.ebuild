@@ -5,8 +5,9 @@
 # J700 (MacBook Neo) MTP handoff; DTBs come from the kernel, not here.
 
 EAPI=8
-PYTHON_COMPAT=( python3_{11..14} )
-inherit toolchain-funcs python-any-r1
+
+PYTHON_COMPAT=( python3_{11..15} )
+inherit python-any-r1 toolchain-funcs
 
 COMMIT="250385f8c8aaafd47a8f7990f6efe0443c28d0b5"
 
@@ -20,25 +21,43 @@ SLOT="0"
 KEYWORDS="-* ~arm64"
 
 BDEPEND="
-	sys-devel/bc
-	sys-apps/dtc
+	${PYTHON_DEPS}
 	$(python_gen_any_dep 'dev-python/pyelftools[${PYTHON_USEDEP}]')
+	dev-build/make
 	dev-lang/swig
 	dev-libs/openssl
+	net-libs/gnutls[pkcs11]
+	sys-apps/dtc
+	sys-devel/bc
+	sys-devel/bison
+	sys-devel/flex
+	virtual/pkgconfig
 "
-RDEPEND="sys-apps/asahi-scripts"
-# Blocks the Asahi U-Boot in asahi-overlay: both install
-# /usr/lib/asahi-boot/u-boot-nodtb.bin
-RDEPEND="${RDEPEND} !sys-boot/u-boot"
+RDEPEND="
+	sys-apps/asahi-scripts
+	!sys-boot/u-boot
+"
+
+python_check_deps() {
+	python_has_version "dev-python/pyelftools[${PYTHON_USEDEP}]"
+}
 
 src_configure() {
-	emake HOSTCC="$(tc-getCC)" CC="$(tc-getCC)" apple_m1_defconfig
+	unset CFLAGS CPPFLAGS LDFLAGS
+	emake HOSTCC="$(tc-getBUILD_CC)" CC="$(tc-getCC)" apple_m1_defconfig
 }
 
 src_compile() {
+	unset CFLAGS CPPFLAGS LDFLAGS
 	# lld produces a wrong image-size header here (known asahi-overlay bug); force bfd.
 	tc-ld-force-bfd
-	emake HOSTCC="$(tc-getCC)" CC="$(tc-getCC)" HOSTLD="$(tc-getLD)" LD="$(tc-getLD)"
+	# HOSTCFLAGS=-DOPENSSL_ENGINE_STUBS keeps host image tools building on OpenSSL 4+.
+	emake \
+		HOSTCC="$(tc-getBUILD_CC)" \
+		HOSTCFLAGS="-DOPENSSL_ENGINE_STUBS" \
+		CC="$(tc-getCC)" \
+		LD="$(tc-getLD)" \
+		PYTHON3="${PYTHON}"
 }
 
 src_install() {

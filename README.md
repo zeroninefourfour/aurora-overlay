@@ -56,6 +56,7 @@ media-libs/lsp-plugins lv2              # aurora-audio's LV2 chain
 media-libs/libglvnd X                   # lsp-plugins[X] chain
 x11-libs/cairo X                        # lsp-plugins[X] chain
 sys-apps/systemd policykit              # power-profiles-daemon / polkit
+net-libs/gnutls pkcs11                  # uboot-aurora (mkeficapsule)
 dev-lang/rust rust-src rust_sysroots_aarch64_unknown_none      # aurora-sources + aura
 dev-lang/rust-bin rust-src rust_sysroots_aarch64_unknown_none  # if using rust-bin
 ```
