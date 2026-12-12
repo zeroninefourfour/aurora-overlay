@@ -78,6 +78,11 @@ RDEPEND="
 "
 BDEPEND="${PYTHON_DEPS}"
 
+pkg_setup() {
+	python-single-r1_pkg_setup
+	rust_pkg_setup
+}
+
 src_prepare() {
 	default
 	"${PYTHON}" - << 'PYUNIT' || die
