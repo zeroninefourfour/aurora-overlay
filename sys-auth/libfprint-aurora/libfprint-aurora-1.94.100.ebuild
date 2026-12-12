@@ -15,7 +15,7 @@ EGIT_COMMIT="80a4b5ec612892c5c056c48dddaa561452cf37ec"
 DESCRIPTION="Fingerprint reader library with the Aurora Apple SEP Touch ID driver"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"
 
-LICENSE="LGPL-2.1+ NIST-PD"
+LICENSE="LGPL-2.1+"
 SLOT="2"
 KEYWORDS="-* ~arm64"
 IUSE="examples gtk-doc +introspection"
@@ -86,7 +86,7 @@ src_configure() {
 
 src_install() {
 	meson_src_install
-	insinto "$(systemd_get_systemunitdir)/fprintd.service.d"
+	insinto /usr/lib/systemd/system/fprintd.service.d
 	newins "${FILESDIR}/fprintd-lid-switch.conf" 50-libfprint-lid-switch.conf
 }
 

@@ -7,7 +7,8 @@
 
 EAPI=8
 
-inherit systemd
+PYTHON_COMPAT=( python3_{11..15} )
+inherit python-single-r1 systemd
 
 DESCRIPTION="Apple Secure Enclave (SEP) trusted-key and Touch ID integration for Aurora"
 HOMEPAGE="https://github.com/aurora-silicon/linux"
@@ -16,9 +17,10 @@ S="${WORKDIR}"
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS="-* ~arm64"
+REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 RDEPEND="
-	dev-lang/python
+	${PYTHON_DEPS}
 	sys-apps/aurora-xart
 	sys-apps/coreutils
 	sys-apps/gawk
@@ -34,8 +36,7 @@ RDEPEND="
 "
 
 src_install() {
-	local unitdir
-	unitdir="$(systemd_get_systemunitdir)"
+	local unitdir="/usr/lib/systemd/system"
 
 	exeinto /usr/libexec
 	newexe "${FILESDIR}/load-driver" aurora-sep-load

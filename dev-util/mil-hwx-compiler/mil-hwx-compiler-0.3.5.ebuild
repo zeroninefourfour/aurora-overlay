@@ -7,7 +7,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{11..14} )
+PYTHON_COMPAT=( python3_{11..15} )
 inherit multiprocessing python-any-r1
 
 COMMIT="1f38292010fe480004517c2a6f51e0f80e2869a9"
@@ -18,8 +18,10 @@ GNUSTEP_BASE_COMMIT="3d7013e144b153abcd6c088dc8d6c64ebd43bc4b"
 DESCRIPTION="Open MIL to Apple Neural Engine (ANE) HWX and ANEC compiler"
 HOMEPAGE="https://github.com/joshuaswarren/mil-hwx-compiler"
 SRC_URI="
-	https://codeload.github.com/joshuaswarren/mil-hwx-compiler/tar.gz/${COMMIT} -> mil-hwx-compiler-${COMMIT}.tar.gz
-	https://codeload.github.com/gnustep/libobjc2/tar.gz/${LIBOBJC2_COMMIT} -> libobjc2-${LIBOBJC2_COMMIT}.tar.gz
+	https://codeload.github.com/joshuaswarren/mil-hwx-compiler/tar.gz/${COMMIT}
+		-> mil-hwx-compiler-${COMMIT}.tar.gz
+	https://codeload.github.com/gnustep/libobjc2/tar.gz/${LIBOBJC2_COMMIT}
+		-> libobjc2-${LIBOBJC2_COMMIT}.tar.gz
 	https://codeload.github.com/gnustep/tools-make/tar.gz/${GNUSTEP_MAKE_COMMIT} -> gnustep-make-${GNUSTEP_MAKE_COMMIT}.tar.gz
 	https://codeload.github.com/gnustep/libs-base/tar.gz/${GNUSTEP_BASE_COMMIT} -> gnustep-base-${GNUSTEP_BASE_COMMIT}.tar.gz
 "
@@ -36,7 +38,7 @@ RDEPEND="
 	dev-libs/libffi:=
 	dev-libs/libxml2:=
 	net-misc/curl
-	sys-libs/zlib
+	virtual/zlib:=
 "
 DEPEND="
 	${RDEPEND}
@@ -57,7 +59,9 @@ BDEPEND="
 
 src_prepare() {
 	default
-	eapply -d "${WORKDIR}/libs-base-${GNUSTEP_BASE_COMMIT}" 		"${FILESDIR}/gnustep-base-block-ivar.patch"
+	pushd "${WORKDIR}/libs-base-${GNUSTEP_BASE_COMMIT}" >/dev/null || die
+	eapply "${FILESDIR}/gnustep-base-block-ivar.patch"
+	popd >/dev/null || die
 }
 
 src_compile() {

@@ -15,7 +15,7 @@ S="${WORKDIR}/upower-${COMMIT}"
 LICENSE="GPL-2+"
 SLOT="0/3"
 KEYWORDS="-* ~arm64"
-IUSE="doc +introspection +ios polkit"
+IUSE="doc +introspection +ios +policykit"
 
 RDEPEND="
 	>=dev-libs/glib-2.66:2
@@ -28,7 +28,7 @@ RDEPEND="
 		>=app-pda/libimobiledevice-1:=
 		>=app-pda/libplist-2:=
 	)
-	polkit? ( sys-auth/polkit )
+	policykit? ( sys-auth/polkit )
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
@@ -49,7 +49,7 @@ src_configure() {
 		-Dinstalled_tests=false
 		$(meson_feature introspection)
 		$(meson_feature ios idevice)
-		$(meson_feature polkit)
+		$(meson_feature policykit polkit)
 		-Dsystemdsystemunitdir="$(systemd_get_systemunitdir)"
 		-Dudevrulesdir="$(get_udevdir)/rules.d"
 		-Dudevhwdbdir="$(get_udevdir)/hwdb.d"

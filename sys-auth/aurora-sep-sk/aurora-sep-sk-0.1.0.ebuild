@@ -7,9 +7,12 @@ inherit toolchain-funcs udev
 
 COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
 
-DESCRIPTION="OpenSSH security-key provider for ecdsa-sk keys backed by the Apple Secure Enclave"
+DESCRIPTION="OpenSSH ecdsa-sk security-key provider backed by the Apple Secure Enclave"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"
-SRC_URI="https://codeload.github.com/aurora-silicon/aurora-sep-userspace/tar.gz/${COMMIT} -> aurora-sep-userspace-${COMMIT}.tar.gz"
+SRC_URI="
+	https://codeload.github.com/aurora-silicon/aurora-sep-userspace/tar.gz/${COMMIT}
+		-> aurora-sep-userspace-${COMMIT}.tar.gz
+"
 S="${WORKDIR}/aurora-sep-userspace-${COMMIT}"
 
 LICENSE="MIT"

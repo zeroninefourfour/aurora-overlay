@@ -9,7 +9,10 @@ COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
 
 DESCRIPTION="Re-arm Apple Touch ID with the user password after a lockout"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"
-SRC_URI="https://codeload.github.com/aurora-silicon/aurora-sep-userspace/tar.gz/${COMMIT} -> aurora-sep-userspace-${COMMIT}.tar.gz"
+SRC_URI="
+	https://codeload.github.com/aurora-silicon/aurora-sep-userspace/tar.gz/${COMMIT}
+		-> aurora-sep-userspace-${COMMIT}.tar.gz
+"
 S="${WORKDIR}/aurora-sep-userspace-${COMMIT}/touchid-rearm"
 
 LICENSE="GPL-2"

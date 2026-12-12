@@ -9,6 +9,8 @@
 		<remote-id type="github">aurora-silicon/aurora-xart</remote-id>
 	</upstream>
 	<longdescription>
-		CLI tools to inspect and manage the Linux side of Apple Secure Enclave (SEP) and xART state on Apple Silicon Macs.
+		Command-line utilities for inspecting xART keybag slots, verifying Touch ID
+		provisioning, and safely resetting Linux-owned Secure Enclave state without
+		disturbing macOS registrations on dual-boot Apple Silicon Macs.
 	</longdescription>
 </pkgmetadata>

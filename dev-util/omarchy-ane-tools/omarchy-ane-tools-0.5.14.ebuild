@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{11..14} )
+PYTHON_COMPAT=( python3_{11..15} )
 inherit python-single-r1 toolchain-funcs udev
 
 COMMIT="7a8963096b49409a6a38c7df3358bccd457ab368"

@@ -56,7 +56,8 @@ media-libs/lsp-plugins lv2              # aurora-audio's LV2 chain
 media-libs/libglvnd X                   # lsp-plugins[X] chain
 x11-libs/cairo X                        # lsp-plugins[X] chain
 sys-apps/systemd policykit              # power-profiles-daemon / polkit
-dev-lang/rust rust-src                  # aurora-sources (or install dev-lang/rust-bin[rust-src] first)
+dev-lang/rust rust-src rust_sysroots_aarch64_unknown_none      # aurora-sources + aura
+dev-lang/rust-bin rust-src rust_sysroots_aarch64_unknown_none  # if using rust-bin
 ```
 
 Kernel: use `aurora-universal.config` as the base `.config`

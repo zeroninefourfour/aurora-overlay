@@ -7,12 +7,12 @@ inherit meson pam systemd
 
 MY_P="fprintd-v${PV}"
 
-DESCRIPTION="D-Bus fingerprint service with Aurora Touch ID enrolment and durable-delete handling"
+DESCRIPTION="D-Bus fingerprint daemon with Aurora Touch ID enrolment and lockout handling"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"
 SRC_URI="https://gitlab.freedesktop.org/libfprint/fprintd/-/archive/v${PV}/${MY_P}.tar.bz2"
 S="${WORKDIR}/${MY_P}"
 
-LICENSE="GPL-2+ GFDL-1.1+"
+LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="-* ~arm64"
 IUSE="doc +pam"

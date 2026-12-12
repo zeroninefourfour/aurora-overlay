@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{11..14} )
+PYTHON_COMPAT=( python3_{11..15} )
 inherit python-single-r1 toolchain-funcs
 
 COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"

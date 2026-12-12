@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{11..14} )
+PYTHON_COMPAT=( python3_{11..15} )
 inherit python-single-r1
 
 COMMIT="3b5f10d809ec65a247bc7de1babcc803ed23cc22"
@@ -31,5 +31,6 @@ src_test() {
 
 src_install() {
 	emake install DESTDIR="${D}" PREFIX="${EPREFIX}/usr"
-	einstalldocs
+	rm -rf "${ED}/usr/share/doc/aurora-xart" || die
+	dodoc README.md docs/FORMATS.md
 }

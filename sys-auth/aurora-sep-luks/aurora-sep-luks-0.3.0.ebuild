@@ -9,7 +9,10 @@ COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
 
 DESCRIPTION="Unlock LUKS2 volumes with the Apple Secure Enclave (cryptsetup token and PAM)"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"
-SRC_URI="https://codeload.github.com/aurora-silicon/aurora-sep-userspace/tar.gz/${COMMIT} -> aurora-sep-userspace-${COMMIT}.tar.gz"
+SRC_URI="
+	https://codeload.github.com/aurora-silicon/aurora-sep-userspace/tar.gz/${COMMIT}
+		-> aurora-sep-userspace-${COMMIT}.tar.gz
+"
 S="${WORKDIR}/aurora-sep-userspace-${COMMIT}"
 
 LICENSE="MIT"
