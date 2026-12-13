@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Aurora Gentoo overlay</name>
+		<email>zeroninefourfour@users.noreply.github.com</email>
+	</maintainer>
+	<longdescription>
+		Builds and manages the org.freedesktop.Platform.GL.aurora Flatpak GL
+		extension for Freedesktop 25.08 and 26.08 runtimes from the pinned
+		Aurora Mesa snapshot, restoring hardware OpenGL/Vulkan acceleration
+		for Flatpak applications on linux-aurora 7.3+ kernels.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">aurora-silicon/alarm-aurora</remote-id>
+	</upstream>
+</pkgmetadata>

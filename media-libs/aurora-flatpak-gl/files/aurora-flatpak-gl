@@ -1,0 +1,376 @@
+#!/bin/bash
+# aurora-flatpak-gl build|enable|disable|status|validate
+#
+# build [BRANCH ...]:
+#          build org.freedesktop.Platform.GL.aurora for the given Freedesktop
+#          runtime branches (default: 25.08 26.08) from the pinned Aurora Mesa
+#          commit using flatpak-builder, validate the OSTree payload, and
+#          publish it to /var/lib/aurora-flatpak-gl/repo (or user cache when
+#          invoked unprivileged).
+# enable:  install org.freedesktop.Platform.GL.aurora for every branch in the
+#          local OSTree repository (system installation, pinned so
+#          "flatpak uninstall --unused" keeps it), and set the system-wide
+#          Flatpak override that points the Vulkan loader, glvnd and the DRI
+#          loader at the merged GL driver files.
+# disable: undo all of that. Override keys an administrator has changed are
+#          left alone.
+# validate [BRANCH ...]:
+#          run validate-repository.py against the local OSTree repository.
+# status:  print repository branches, installed refs, overrides, and env.
+#
+# The override paths are the GL extension point's merged directories, not a
+# single extension's. GL.aurora has a higher priority than GL.default, so it
+# owns those file names whenever it is installed for the app's runtime; for a
+# runtime branch it was not built for, the same paths fall back to GL.default.
+set -u
+share=${AURORA_FLATPAK_GL_SHARE:-/usr/share/aurora-flatpak-gl}
+repo=${AURORA_FLATPAK_GL_REPO:-/var/lib/aurora-flatpak-gl/repo}
+remote=aurora-gl
+id=org.freedesktop.Platform.GL.aurora
+gl=/usr/lib/aarch64-linux-gnu/GL
+overrides=${AURORA_FLATPAK_GL_OVERRIDES:-/var/lib/flatpak/overrides/global}
+
+# Load pinned Aurora Mesa commit/sha256 unless caller explicitly overrode them.
+if [ -r "$share/pin.env" ]; then
+  _orig_commit=${AURORA_MESA_COMMIT-}
+  _orig_sha256=${AURORA_MESA_SHA256-}
+  # shellcheck disable=SC1091
+  . "$share/pin.env"
+  [ -n "$_orig_commit" ] && AURORA_MESA_COMMIT=$_orig_commit
+  [ -n "$_orig_sha256" ] && AURORA_MESA_SHA256=$_orig_sha256
+  unset _orig_commit _orig_sha256
+fi
+
+# Mesa renames asahi_icd.aarch64.json to aurora_icd.aarch64.json. When
+# GL.aurora ships aurora_icd.aarch64.json it also installs a non-ICD JSON
+# shadow mask at asahi_icd.aarch64.json so priority-10 GL.aurora overrides
+# Flathub GL.default's legacy manifest in the merged GL/vulkan/icd.d directory.
+# Listing aurora_icd before asahi_icd therefore yields exactly one hardware ICD
+# across GL.aurora + GL.default, FLATPAK_GL_DRIVERS=aurora, un-updated branches
+# during an interrupted upgrade, and older GL.default-only runtimes (24.08).
+vk_line() {
+  echo "VK_DRIVER_FILES=$gl/vulkan/icd.d/$1:$gl/vulkan/icd.d/lvp_icd.aarch64.json"
+}
+env_vk_new="VK_DRIVER_FILES=$gl/vulkan/icd.d/aurora_icd.aarch64.json:$gl/vulkan/icd.d/asahi_icd.aarch64.json:$gl/vulkan/icd.d/lvp_icd.aarch64.json"
+env_vk_new_unmasked=$(vk_line aurora_icd.aarch64.json)
+env_vk_old=$(vk_line asahi_icd.aarch64.json)
+env_egl="__EGL_VENDOR_LIBRARY_FILENAMES=$gl/glvnd/egl_vendor.d/50_mesa.json"
+env_dri="LIBGL_DRIVERS_PATH=$gl/lib/dri"
+
+repo_refs() {
+  local d=$repo/refs/heads/runtime/$id/aarch64
+  [ -d "$d" ] && ls -1 "$d" | sort | sed "s|^|runtime/$id/aarch64/|"
+}
+
+installed_refs() {
+  local refs
+  refs=$(flatpak list --system --runtime --columns=ref) || {
+    echo "aurora-flatpak-gl: failed to query installed runtimes" >&2
+    return 1
+  }
+  printf '%s\n' "$refs" | grep "^$id/" | sed 's|^|runtime/|'
+}
+
+is_real_icd_manifest() {
+  [ -f "$1" ] && [ -r "$1" ] &&
+    grep -q '"ICD"' "$1"
+}
+
+is_shadow_mask_manifest() {
+  [ -f "$1" ] && [ -r "$1" ] && [ -s "$1" ] &&
+    ! grep -q '"ICD"' "$1" &&
+    ! grep -q '"file_format_version"' "$1" &&
+    grep -q '{' "$1" && grep -q '}' "$1"
+}
+
+# The VK_DRIVER_FILES line for the Mesa ICD the installed extensions ship.
+installed_vk_line() {
+  local refs ref location icd_dir aurora asahi
+  local has_masked=0 has_unmasked=0 has_old=0
+  refs=$(installed_refs) || return 1
+  [ -n "$refs" ] || return 1
+  for ref in $refs; do
+    location=$(flatpak info --system --show-location "$ref") || {
+      echo "aurora-flatpak-gl: failed to locate installed runtime $ref" >&2
+      return 1
+    }
+    [ -n "$location" ] || {
+      echo "aurora-flatpak-gl: empty install location for $ref" >&2
+      return 1
+    }
+    icd_dir=$location/files/vulkan/icd.d
+    aurora=$icd_dir/aurora_icd.aarch64.json
+    asahi=$icd_dir/asahi_icd.aarch64.json
+    if is_real_icd_manifest "$aurora" && is_shadow_mask_manifest "$asahi"; then
+      has_masked=1
+    elif is_real_icd_manifest "$aurora" && [ ! -e "$asahi" ]; then
+      has_unmasked=1
+    elif is_real_icd_manifest "$asahi" && [ ! -e "$aurora" ]; then
+      has_old=1
+    else
+      echo "aurora-flatpak-gl: invalid or missing Aurora Vulkan ICD layout in $ref" >&2
+      return 1
+    fi
+  done
+  if [ "$has_masked" -eq 1 ] && [ "$has_unmasked" -eq 0 ]; then
+    echo "$env_vk_new"
+  elif [ "$has_old" -eq 1 ] && [ "$has_masked" -eq 0 ] && [ "$has_unmasked" -eq 0 ]; then
+    echo "$env_vk_old"
+  elif [ "$has_unmasked" -eq 1 ] && [ "$has_masked" -eq 0 ] && [ "$has_old" -eq 0 ]; then
+    echo "$env_vk_new_unmasked"
+  else
+    echo "aurora-flatpak-gl: incompatible unmasked/legacy GL.aurora branches installed" >&2
+    return 1
+  fi
+}
+
+remote_names() {
+  flatpak remotes --system --columns=name || {
+    echo "aurora-flatpak-gl: failed to query remotes" >&2
+    return 1
+  }
+}
+
+build_as_user() {
+  local out_repo=$1
+  shift
+  local branches=("$@")
+  local cache_root=${AURORA_FLATPAK_GL_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/aurora-flatpak-gl}
+  local fp_data=$cache_root/flatpak-data
+  local fp_cache=$cache_root/flatpak-cache
+  local fp_runtime=$cache_root/flatpak-runtime
+  mkdir -p "$fp_data" "$fp_cache" "$out_repo" || return 1
+  install -d -m700 "$fp_runtime" || return 1
+
+  export AURORA_MESA_COMMIT AURORA_MESA_SHA256
+  export XDG_DATA_HOME=$fp_data
+  export XDG_CACHE_HOME=$fp_cache
+  export XDG_RUNTIME_DIR=$fp_runtime
+
+  dbus-run-session -- bash -euo pipefail -c '
+    share=$1; out_repo=$2; cache_root=$3; shift 3
+    flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+    for branch in "$@"; do
+      flatpak install --user --noninteractive --no-related -y flathub \
+        "org.freedesktop.Platform/aarch64/$branch" \
+        "org.freedesktop.Sdk/aarch64/$branch" \
+        "org.freedesktop.Sdk.Extension.llvm22/aarch64/$branch"
+      bash "$share/build-extension.sh" "$branch" "$out_repo" "$cache_root/work-$branch"
+    done
+  ' _ "$share" "$out_repo" "$cache_root" "${branches[@]}" || return 1
+
+  local branch_csv
+  branch_csv=$(IFS=,; echo "${branches[*]}")
+  python3 "$share/validate-repository.py" \
+    --repo "$out_repo" --commit "$AURORA_MESA_COMMIT" --branches "$branch_csv"
+}
+
+build() {
+  local branches=("$@")
+  if [ "${#branches[@]}" -eq 0 ]; then
+    branches=(25.08 26.08)
+  fi
+  local b
+  for b in "${branches[@]}"; do
+    if [ "$b" != "25.08" ] && [ "$b" != "26.08" ]; then
+      echo "aurora-flatpak-gl: unsupported branch '$b' (expected 25.08 and/or 26.08)" >&2
+      return 2
+    fi
+  done
+  if [ -z "${AURORA_MESA_COMMIT-}" ] || [ -z "${AURORA_MESA_SHA256-}" ]; then
+    echo "aurora-flatpak-gl: AURORA_MESA_COMMIT and AURORA_MESA_SHA256 are required" >&2
+    return 1
+  fi
+
+  if [ "${EUID:-$(id -u)}" -eq 0 ]; then
+    local build_user=${AURORA_FLATPAK_GL_BUILD_USER:-${SUDO_USER-}}
+    if [ -z "$build_user" ] || [ "$build_user" = "root" ]; then
+      echo "aurora-flatpak-gl: flatpak-builder must run unprivileged; invoke via sudo or set AURORA_FLATPAK_GL_BUILD_USER=<user>" >&2
+      return 1
+    fi
+    local user_home user_stage
+    user_home=$(getent passwd "$build_user" | cut -d: -f6) || return 1
+    [ -n "$user_home" ] || { echo "aurora-flatpak-gl: cannot resolve home for $build_user" >&2; return 1; }
+    user_stage=$user_home/.cache/aurora-flatpak-gl/repo
+    runuser -u "$build_user" -- env \
+      "AURORA_FLATPAK_GL_SHARE=$share" \
+      "AURORA_FLATPAK_GL_REPO=$user_stage" \
+      "AURORA_MESA_COMMIT=$AURORA_MESA_COMMIT" \
+      "AURORA_MESA_SHA256=$AURORA_MESA_SHA256" \
+      "$0" build "${branches[@]}" || return 1
+
+    local parent tmp_repo
+    parent=$(dirname "$repo")
+    mkdir -p "$parent" || return 1
+    tmp_repo=$(mktemp -d "$parent/.repo.XXXXXX") || return 1
+    if ! cp -a "$user_stage/." "$tmp_repo/"; then
+      rm -rf "$tmp_repo"
+      return 1
+    fi
+    chown -R root:root "$tmp_repo" && chmod -R a+rX "$tmp_repo" || {
+      rm -rf "$tmp_repo"
+      return 1
+    }
+    rm -rf "$repo" && mv -T "$tmp_repo" "$repo" || {
+      rm -rf "$tmp_repo"
+      return 1
+    }
+    echo "aurora-flatpak-gl: published validated repository to $repo"
+    echo "Next: sudo aurora-flatpak-gl enable"
+  else
+    local target_repo=$repo
+    if [ "$target_repo" = "/var/lib/aurora-flatpak-gl/repo" ]; then
+      target_repo=${XDG_CACHE_HOME:-$HOME/.cache}/aurora-flatpak-gl/repo
+    fi
+    build_as_user "$target_repo" "${branches[@]}" || return 1
+    if [ "$target_repo" != "/var/lib/aurora-flatpak-gl/repo" ]; then
+      echo "aurora-flatpak-gl: built validated repository at $target_repo"
+      echo "Next: sudo AURORA_FLATPAK_GL_REPO=$target_repo aurora-flatpak-gl enable"
+    fi
+  fi
+}
+
+validate() {
+  local branches=("$@")
+  if [ "${#branches[@]}" -eq 0 ]; then
+    mapfile -t branches < <(repo_refs | awk -F/ '{print $NF}')
+  fi
+  if [ "${#branches[@]}" -eq 0 ]; then
+    echo "aurora-flatpak-gl: no built branches found in $repo" >&2
+    return 1
+  fi
+  local branch_csv
+  branch_csv=$(IFS=,; echo "${branches[*]}")
+  python3 "$share/validate-repository.py" \
+    --repo "$repo" --commit "${AURORA_MESA_COMMIT:?AURORA_MESA_COMMIT required}" \
+    --branches "$branch_csv"
+}
+
+enable() {
+  [ -d "$repo/objects" ] || { echo "aurora-flatpak-gl: no repository at $repo (run 'sudo aurora-flatpak-gl build' first)" >&2; return 1; }
+  local remotes
+  remotes=$(remote_names) || return 1
+  if grep -qxF "$remote" <<< "$remotes"; then
+    flatpak remote-modify --system --url="file://$repo" "$remote" || return 1
+  else
+    flatpak remote-add --system --no-gpg-verify --no-enumerate --no-use-for-deps \
+      --title="Aurora Mesa (local)" "$remote" "file://$repo" || return 1
+  fi
+  local rc=0 ref
+  for ref in $(repo_refs); do
+    flatpak install --system --noninteractive -y --or-update "$remote" "$ref" || rc=1
+    # Unpinned, "flatpak uninstall --unused" would remove it.
+    flatpak pin --system "$ref" >/dev/null || rc=1
+  done
+  local line key env_vk
+  if env_vk=$(installed_vk_line); then
+    for line in "$env_vk" "$env_egl" "$env_dri"; do
+      key=${line%%=*}
+      # An administrator's explicit loader choice wins over packaged policy;
+      # a Vulkan line this script wrote for another ICD name is replaced.
+      if [ -f "$overrides" ] && grep -q "^$key=" "$overrides"; then
+        if [ "$key" != VK_DRIVER_FILES ] ||
+           grep "^$key=" "$overrides" | grep -qvxF -e "$env_vk_new" -e "$env_vk_new_unmasked" -e "$env_vk_old"; then
+          continue
+        fi
+      fi
+      flatpak override --system --env="$line" || rc=1
+    done
+  else
+    rc=1
+  fi
+  return $rc
+}
+
+remove_overrides() {
+  [ -f "$overrides" ] || return 0
+  local tmp output_fd filter_rc=0 content_rc
+  # Work beside the target so replacement is a rename, never a partial copy.
+  # mktemp owns a unique file; an unrelated overrides.tmp must stay untouched.
+  tmp=$(mktemp -- "$overrides.XXXXXX") || {
+    echo "aurora-flatpak-gl: cannot create override cleanup file for $overrides" >&2
+    return 1
+  }
+  # Check the redirection separately: a shell open failure can also return 1,
+  # whereas grep returning 1 means the filter validly selected no lines.
+  if exec {output_fd}>"$tmp"; then
+    grep -vxF -e "$env_vk_new" -e "$env_vk_new_unmasked" -e "$env_vk_old" -e "$env_egl" -e "$env_dri" "$overrides" >&"$output_fd" || filter_rc=$?
+    exec {output_fd}>&- || filter_rc=2
+  else
+    filter_rc=2
+  fi
+  if [ "$filter_rc" -gt 1 ]; then
+    echo "aurora-flatpak-gl: cannot filter overrides in $overrides" >&2
+  else
+    # grep's no-selected-lines status is valid, including an empty result.
+    grep -qvE '^(\[.*\]|[[:space:]]*)$' "$tmp"
+    content_rc=$?
+    case $content_rc in
+      0)
+        # Apply metadata only after writing, keeping restrictive modes and ACLs.
+        if ! cp --attributes-only --preserve=mode,ownership,timestamps -- "$overrides" "$tmp"; then
+          echo "aurora-flatpak-gl: cannot preserve override metadata for $overrides" >&2
+        elif ! mv -fT -- "$tmp" "$overrides"; then
+          echo "aurora-flatpak-gl: cannot replace overrides in $overrides" >&2
+        else
+          return 0
+        fi
+        ;;
+      1)
+        # Remove only after inspection succeeds, without first rewriting the
+        # original: a failed final removal leaves all its content retryable.
+        if ! rm -f -- "$tmp"; then
+          echo "aurora-flatpak-gl: cannot remove override cleanup file $tmp" >&2
+          return 1
+        fi
+        rm -f -- "$overrides" || {
+          echo "aurora-flatpak-gl: cannot remove empty overrides in $overrides" >&2
+          return 1
+        }
+        return 0
+        ;;
+      *) echo "aurora-flatpak-gl: cannot inspect override cleanup file $tmp" >&2 ;;
+    esac
+  fi
+  # Every failed preparation leaves the original intact. Clean only our temp.
+  rm -f -- "$tmp" || echo "aurora-flatpak-gl: cannot remove override cleanup file $tmp" >&2
+  return 1
+}
+
+disable() {
+  local refs remotes ref rc=0
+  # Query both before changing anything: failure is not an empty installation.
+  refs=$(installed_refs) || return 1
+  remotes=$(remote_names) || return 1
+  remove_overrides || return 1
+  for ref in $refs; do
+    # A ref that was never pinned has no pattern to remove; that is fine.
+    flatpak pin --system --remove "$ref" >/dev/null 2>&1 || true
+    flatpak uninstall --system --noninteractive -y "$ref" || rc=1
+  done
+  if grep -qxF "$remote" <<< "$remotes"; then
+    flatpak remote-delete --system --force "$remote" || rc=1
+  fi
+  return $rc
+}
+
+status() {
+  local refs
+  refs=$(installed_refs) || return 1
+  echo "pinned mesa commit: ${AURORA_MESA_COMMIT-<unset>}"
+  echo "repository ($repo) branches:"; repo_refs | sed 's/^/  /'
+  echo "installed:"; printf '%s\n' "$refs" | sed 's/^/  /'
+  echo "system override ($overrides):"; [ -f "$overrides" ] && sed 's/^/  /' "$overrides"
+  echo "FLATPAK_GL_DRIVERS=${FLATPAK_GL_DRIVERS-}"
+}
+
+cmd=${1-}
+shift || true
+case $cmd in
+  build) build "$@" ;;
+  validate) validate "$@" ;;
+  enable) enable ;;
+  disable) disable ;;
+  status) status ;;
+  *) echo "usage: $0 build [BRANCH ...] | enable | disable | status | validate [BRANCH ...]" >&2; exit 2 ;;
+esac

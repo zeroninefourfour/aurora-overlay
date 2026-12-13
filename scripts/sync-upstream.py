@@ -41,7 +41,7 @@ COMPONENT_MAP: dict[str, list[str]] = {
     "kernel-aurora": ["sys-kernel/aurora-sources"],
     "aura": ["sys-boot/aura"],
     "uboot-aurora": ["sys-boot/uboot-aurora"],
-    "mesa-aurora": ["dev-util/mesa_clc", "media-libs/mesa-aurora"],
+    "mesa-aurora": ["dev-util/mesa_clc", "media-libs/mesa-aurora", "media-libs/aurora-flatpak-gl"],
     "speakerguardd": ["sys-apps/speakerguardd"],
     "speakerguardd-v2": ["media-sound/speakerguardd-v2"],
     "aurora-speaker-upgrade": ["media-sound/aurora-speaker-upgrade"],
@@ -81,6 +81,7 @@ COMPONENT_MAP: dict[str, list[str]] = {
 FORCE_MANUAL_PKGS = {
     "app-emulation/fex-emu-aurora",  # complex multi-tarball / submodule layout
     "dev-util/mesa_clc",             # must stay version-locked with media-libs/mesa-aurora
+    "media-libs/aurora-flatpak-gl",  # must stay version-locked with media-libs/mesa-aurora (COMMIT + MESA_SHA256)
     "sys-auth/libfprint-aurora",     # pinned git-r3 due to Freedesktop Anubis
 }
 
