@@ -35,7 +35,7 @@ KEYWORDS="-* ~arm64"
 
 RDEPEND="
 	~media-libs/mesa-aurora-${PV}
-	dev-lang/python:3
+	dev-lang/python
 	dev-util/flatpak-builder[yaml]
 	dev-util/ostree
 	sys-apps/dbus
