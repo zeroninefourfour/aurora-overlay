@@ -1,0 +1,11 @@
+DEFINED_PHASES=install
+DEPEND=>=media-libs/alsa-lib-1.2.1 !media-libs/alsa-ucm-conf-asahi media-libs/alsa-ucm-conf
+DESCRIPTION=ALSA UCM configuration for Apple Silicon devices (Aurora pin)
+EAPI=8
+HOMEPAGE=https://github.com/aurora-silicon/alsa-ucm-conf-asahi
+KEYWORDS=-* ~arm64
+LICENSE=BSD
+RDEPEND=>=media-libs/alsa-lib-1.2.1 !media-libs/alsa-ucm-conf-asahi
+SLOT=0
+SRC_URI=https://codeload.github.com/aurora-silicon/alsa-ucm-conf-asahi/tar.gz/8a44b54f2c10495f3b123d741dfc54e75dfd950f -> alsa-ucm-conf-aurora-8a44b54f2c10495f3b123d741dfc54e75dfd950f.tar.gz
+_md5_=cb3ab37924aeeea11c934e3782ba9c3c

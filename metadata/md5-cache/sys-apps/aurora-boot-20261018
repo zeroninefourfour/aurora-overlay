@@ -1,0 +1,9 @@
+DEFINED_PHASES=install postinst
+DESCRIPTION=Aurora boot integration: early-KMS initrd display, GRUB defaults, image preset
+EAPI=8
+HOMEPAGE=https://github.com/aurora-silicon/alarm-aurora
+KEYWORDS=-* ~arm64
+LICENSE=MIT
+RDEPEND=media-libs/aurora-audio sys-apps/asahi-scripts sys-apps/aurora-firstboot sys-apps/aurora-power-budget sys-boot/aura sys-boot/grub sys-boot/uboot-aurora sys-firmware/aurora-firmware sys-kernel/dracut
+SLOT=0
+_md5_=514896ad1b723d52d431521504cec1b2

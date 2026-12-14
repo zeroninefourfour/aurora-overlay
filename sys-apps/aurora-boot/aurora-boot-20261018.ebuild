@@ -34,10 +34,10 @@ SLOT="0"
 KEYWORDS="-* ~arm64"
 
 RDEPEND="
+	media-libs/aurora-audio
 	sys-apps/asahi-scripts
 	sys-apps/aurora-firstboot
 	sys-apps/aurora-power-budget
-	sys-apps/speakersafetyd-aurora-profiles
 	sys-boot/aura
 	sys-boot/grub
 	sys-boot/uboot-aurora

@@ -1,0 +1,13 @@
+BDEPEND=|| ( dev-lang/python:3.15 dev-lang/python:3.14 dev-lang/python:3.13 dev-lang/python:3.12 ) || ( ( dev-lang/python:3.15 dev-python/pyelftools[python_targets_python3_15(-)] ) ( dev-lang/python:3.14 dev-python/pyelftools[python_targets_python3_14(-)] ) ( dev-lang/python:3.13 dev-python/pyelftools[python_targets_python3_13(-)] ) ( dev-lang/python:3.12 dev-python/pyelftools[python_targets_python3_12(-)] ) ) dev-build/make dev-lang/swig dev-libs/openssl net-libs/gnutls[pkcs11] sys-apps/dtc sys-devel/bc sys-devel/bison sys-devel/flex virtual/pkgconfig
+DEFINED_PHASES=compile configure install postinst setup
+DESCRIPTION=Aurora Silicon fork of Das U-Boot for Apple Silicon
+EAPI=8
+HOMEPAGE=https://github.com/aurora-silicon/u-boot
+INHERIT=python-any-r1 toolchain-funcs
+KEYWORDS=-* ~arm64
+LICENSE=GPL-2+
+RDEPEND=sys-apps/asahi-scripts !sys-boot/u-boot
+SLOT=0
+SRC_URI=https://codeload.github.com/aurora-silicon/u-boot/tar.gz/870bd78147ddbce0f8ef2e3aceb05f099df3835b -> u-boot-aurora-870bd78147ddbce0f8ef2e3aceb05f099df3835b.tar.gz
+_eclasses_=eapi9-pipestatus	d2c134036ac31c3085aebc9147f572bd	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	python-utils-r1	cbe123a11188819ffec431de2c5f2d5a	python-any-r1	891415dfe39ad9b41b461f2b86354af0
+_md5_=a953071e5be698d8453cc15f9754c8f1

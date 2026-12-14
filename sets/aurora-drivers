@@ -14,6 +14,7 @@ net-misc/networkmanager-aurora
 media-libs/libva-v4l2-request-avd
 media-libs/alsa-ucm-conf-aurora
 media-libs/aurora-audio
-sys-apps/speakerguardd
+media-sound/speakerguardd-v2
+media-sound/aurora-speaker-upgrade
 sys-apps/aurora-kbd-light
 media-video/aurora-camera-denoise

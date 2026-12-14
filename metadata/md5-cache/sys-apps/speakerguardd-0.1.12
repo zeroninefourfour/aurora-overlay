@@ -1,0 +1,15 @@
+BDEPEND=|| ( >=dev-lang/rust-bin-1.90.0:* >=dev-lang/rust-1.90.0:* ) virtual/pkgconfig virtual/pkgconfig
+DEFINED_PHASES=compile configure install postinst setup test unpack
+DEPEND=media-libs/alsa-lib
+DESCRIPTION=Feed-forward speaker protection daemon for Apple laptops (Aurora)
+EAPI=8
+HOMEPAGE=https://github.com/aurora-silicon/speakerguardd
+INHERIT=cargo systemd udev
+IUSE=debug
+KEYWORDS=-* ~arm64
+LICENSE=MIT
+RDEPEND=media-libs/alsa-lib
+SLOT=0
+SRC_URI=https://codeload.github.com/aurora-silicon/speakerguardd/tar.gz/0287029648842be7b62ce9869ceaf5dbe9555831 -> speakerguardd-0287029648842be7b62ce9869ceaf5dbe9555831.tar.gz https://static.crates.io/crates/libc/libc-0.2.189.crate
+_eclasses_=toolchain-funcs	58a918e3a42d0156f010dcfd43725be5	flag-o-matic	fd3558f73f6503093adee69adf41020d	multiprocessing	45d0620f25c2f063ad6276ecd9ed9399	rust	d2da4aa614adc34eea872ca9a6173d0a	rust-toolchain	76468983281b0a7fc167ca224f84ecfd	cargo	f8a47e4ca9fbceea4d03717afac1261b	systemd	a964c0cbe818b5729da1dbfcee5be861	udev	1a23882bb73bc31c64a6f00a5e515f34
+_md5_=820e3b9e6e5ae44af02bbe3d35372683

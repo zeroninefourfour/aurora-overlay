@@ -11,10 +11,10 @@ SLOT="0"
 KEYWORDS="-* ~arm64"
 IUSE="video-decoding"
 
-# Speaker protection is per-model: speakersafetyd covers most
-# machines (incl. M2 Air J413/J415). speakerguardd is the J700
-# (MacBook Neo) feed-forward alternative — swap it in by hand
-# on that machine only, never run both.
+# Speaker protection: speakerguardd v2 is the only speaker stack on every
+# Mac (pulled in by media-libs/aurora-audio together with
+# media-sound/aurora-speaker-upgrade). speakersafetyd, its Aurora profiles
+# and speakerguardd 0.1 are retired upstream (2026-11-28).
 RDEPEND="
 	sys-kernel/aurora-sources
 	sys-boot/aura
@@ -28,7 +28,6 @@ RDEPEND="
 	sys-firmware/aurora-wifi-firmware
 	media-libs/alsa-ucm-conf-aurora
 	media-libs/aurora-audio
-	sys-apps/speakersafetyd
 	sys-apps/aurora-kbd-light
 	media-video/aurora-camera-denoise
 	video-decoding? (
