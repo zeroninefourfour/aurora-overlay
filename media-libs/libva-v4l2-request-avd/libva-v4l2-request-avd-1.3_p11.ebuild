@@ -29,8 +29,6 @@ DEPEND="
 "
 RDEPEND="${DEPEND}"
 
-PATCHES=( "${FILESDIR}/0001-offline-test-portability.patch" )
-
 src_configure() {
 	local emesonargs=(
 		-Ddriverdir=/usr/$(get_libdir)/dri
@@ -44,8 +42,15 @@ src_configure() {
 
 src_install() {
 	meson_src_install
-	# mpv/ffmpeg look up the driver by the DRM driver name.
-	dosym v4l2_request_drv_video.so /usr/$(get_libdir)/dri/asahi_drv_video.so
-	# Aurora kernels name the AGX render node driver "aurora".
+	# Aurora kernels name the AGX render node driver "aurora"; mpv/ffmpeg
+	# look the driver up by that DRM driver name. (The legacy asahi_drv_video
+	# alias was dropped upstream.)
 	dosym v4l2_request_drv_video.so /usr/$(get_libdir)/dri/aurora_drv_video.so
+
+	# Let GStreamer's gst-plugin-va use non-Intel/AMD/NVIDIA VA-API drivers:
+	# GST_VA_ALL_DRIVERS=1 for systemd user sessions and for login shells.
+	insinto /usr/lib/environment.d
+	doins "${FILESDIR}/60-aurora-vaapi.conf"
+	insinto /etc/profile.d
+	doins "${FILESDIR}/aurora-vaapi.sh"
 }

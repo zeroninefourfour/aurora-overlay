@@ -24,10 +24,6 @@ RDEPEND="
 "
 BDEPEND="dev-build/make"
 
-PATCHES=(
-	"${FILESDIR}/0001-cec-mixed-adapters.patch"
-)
-
 src_compile() { :; }
 
 src_install() {
