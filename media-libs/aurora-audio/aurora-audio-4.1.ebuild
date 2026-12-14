@@ -29,19 +29,23 @@ KEYWORDS="-* ~arm64"
 
 PATCHES=( "${FILESDIR}/0001-install-no-speaker-graphs.patch" )
 
-RDEPEND="
+# The speaker stack is runtime-only: speakerguardd-v2 itself RDEPENDs on
+# aurora-audio, so putting it in DEPEND would make a build-time cycle.
+COMMON_DEPEND="
 	>=media-video/pipewire-1.0.2[extra,lv2,sound-server]
 	>=media-video/wireplumber-0.5.2
 	media-libs/alsa-ucm-conf-aurora
 	>=media-libs/lsp-plugins-1.2.6[lv2]
 	>=media-libs/bankstown-lv2-1.1.0
 	media-libs/triforce-lv2
+	!media-libs/asahi-audio
+"
+DEPEND="${COMMON_DEPEND}"
+RDEPEND="${COMMON_DEPEND}
 	media-sound/speakerguardd-v2
 	media-sound/aurora-speaker-upgrade
-	!media-libs/asahi-audio
 	!sys-apps/speakerguardd
 "
-DEPEND="${RDEPEND}"
 
 src_install() {
 	emake DESTDIR="${D}" PREFIX=/usr install
