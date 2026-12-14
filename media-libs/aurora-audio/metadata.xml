@@ -6,7 +6,7 @@
 		<email>zeroninefourfour@users.noreply.github.com</email>
 	</maintainer>
 	<longdescription>
-		PipeWire/WirePlumber audio configuration (graphs, DSP and speaker tuning) for Apple Silicon, pinned to the Aurora revision.
+		PipeWire/WirePlumber audio configuration (microphone graphs, jack and card rules) for Apple Silicon, pinned to the Aurora revision. Speakers are handled by speakerguardd v2.
 	</longdescription>
 	<upstream>
 		<remote-id type="github">aurora-silicon/asahi-audio</remote-id>

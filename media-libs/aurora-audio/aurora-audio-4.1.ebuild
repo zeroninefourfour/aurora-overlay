@@ -1,12 +1,18 @@
 # Copyright 2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 #
-# Aurora pin of asahi-audio: J616s speaker graph + headphone-jack
-# priorities and the J700 graph (+3 dB make-up gain, brick-wall limiter)
-# over asahi-overlay's asahi-audio. Same layout, blocks it.
-# NOTE: alarm-aurora also carries a patch restoring legacy speaker
-# graphs (0001-restore-legacy-speaker-graphs.patch) -- check whether
-# your machine needs it before dropping it; see README.md.
+# Aurora pin of asahi-audio: microphone graphs, headphone-jack and card
+# rules over asahi-overlay's asahi-audio (same layout, blocks it).
+#
+# Speakers: speakerguardd v2 is the only speaker stack. Like alarm-aurora's
+# aurora-audio 4.1.aurora2-19 this installs NO Asahi speaker graph, speaker
+# FIR or raw speaker volume lock (0001-install-no-speaker-graphs.patch); the
+# Mac's own tuning is applied by speakerguardd v2, switched on per machine by
+# media-sound/aurora-speaker-upgrade.
+#
+# Not ported (distro-specific in alarm-aurora): the mkinitcpio snippet / pacman
+# hook, and aurora-speaker-stack (selects speakersafetyd vs v2 via
+# pacman/dnf/nix) plus the opt-in aurora-audio-legacy-speakers package.
 
 EAPI=8
 
@@ -21,6 +27,8 @@ LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="-* ~arm64"
 
+PATCHES=( "${FILESDIR}/0001-install-no-speaker-graphs.patch" )
+
 RDEPEND="
 	>=media-video/pipewire-1.0.2[extra,lv2,sound-server]
 	>=media-video/wireplumber-0.5.2
@@ -28,10 +36,23 @@ RDEPEND="
 	>=media-libs/lsp-plugins-1.2.6[lv2]
 	>=media-libs/bankstown-lv2-1.1.0
 	media-libs/triforce-lv2
+	media-sound/speakerguardd-v2
+	media-sound/aurora-speaker-upgrade
 	!media-libs/asahi-audio
+	!sys-apps/speakerguardd
 "
 DEPEND="${RDEPEND}"
 
 src_install() {
 	emake DESTDIR="${D}" PREFIX=/usr install
+
+	# MCA speaker PCMs wake on period interrupts: a chrony slew no longer
+	# re-prepares the sink.
+	insinto /usr/share/wireplumber/wireplumber.conf.d
+	doins "${FILESDIR}/99-aurora-speaker-irq.conf"
+
+	# Cap the PipeWire graph quantum at 1024 frames so 2048-frame clients do
+	# not starve concurrent playback.
+	insinto /usr/share/pipewire/pipewire.conf.d
+	doins "${FILESDIR}/90-aurora-max-quantum.conf"
 }
