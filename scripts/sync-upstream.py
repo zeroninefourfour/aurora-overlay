@@ -168,8 +168,14 @@ def extract_src_uri_entries(ebuild_text: str, pn: str, pv: str, commit: str) -> 
         "${PV}": pv_nodash,
         "${P}": f"{pn}-{pv_nodash}",
     }
-    for k, v in replacements.items():
-        body = body.replace(k, v)
+    # Also expand simple literal VAR="value" assignments defined in the ebuild
+    # (e.g. MY_PN="libva-v4l2_request"), resolving references between them.
+    for name, val in re.findall(r'^([A-Z][A-Z0-9_]*)="([^"$]*)"$', ebuild_text, re.M):
+        if name != "COMMIT":
+            replacements.setdefault("${" + name + "}", val)
+    for _ in range(3):
+        for k, v in replacements.items():
+            body = body.replace(k, v)
 
     tokens = body.split()
     entries: list[tuple[str, str]] = []
