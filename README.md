@@ -15,14 +15,14 @@ upstream `aurora-silicon/alarm-aurora`. Base layer required:
 
 | Component | Where it lives | Gentoo package / set |
 |---|---|---|
-| Kernel (AGX GPU, DCP display, ISP camera, AOP, SEP, ANE, ASoC audio, SMC, DART, AIC, USB4 / DP Alt, VRR) | In-tree kernel drivers | `sys-kernel/aurora-sources` 7.3.0 (`9125b31`) + `files/aurora-universal.config` (16K pages, `CTXR_EXECMEM`) |
+| Kernel (AGX GPU, DCP display, ISP camera, AOP, SEP, ANE, ASoC audio, SMC, DART, AIC, USB4 / DP Alt, VRR) | In-tree kernel drivers | `sys-kernel/aurora-sources` 7.3.0 (`acc5677`) + `files/aurora-universal.config` (16K pages, `CTXR_EXECMEM`) |
 | GPU userspace (OpenGL / Vulkan 1.4 Honeykrisp) | Mesa | `media-libs/mesa-aurora` 26.3.0 + `dev-util/mesa_clc` 26.3.0 |
 | Flatpak GPU acceleration | Freedesktop 25.08/26.08 GL extension | `media-libs/aurora-flatpak-gl` 26.3.0 (opt-in) |
 | Video decode (AVD) | Kernel + open firmware + VA-API | `sys-firmware/avd-fw` + `media-libs/libva-v4l2-request-avd` |
 | Boot chain (Stage 2) | Aura (m1n1 fork) + U-Boot + early-KMS | `sys-boot/aura`, `sys-boot/uboot-aurora`, `sys-apps/aurora-boot` (dracut `98aurora-early-kms`) |
 | Wi-Fi / BT / peripheral firmware | Extracted from your own macOS | `sys-firmware/asahi-firmware` (`::asahi`), `sys-firmware/aurora-firmware`, `sys-firmware/aurora-wifi-firmware` |
 | Networking | NetworkManager + WoL wake fix | `net-misc/networkmanager-aurora` |
-| Audio & speaker protection | UCM + DSP graphs + protection daemon + tuning fetcher | `media-libs/alsa-ucm-conf-aurora`, `media-libs/aurora-audio`, `media-sound/speakerguardd-v2`, `media-sound/aurora-speaker-upgrade` (`app-arch/lzfse`), or legacy `sys-apps/speakersafetyd` — enable only one |
+| Audio & speaker protection | UCM + DSP graphs + protection daemon + tuning fetcher | `media-libs/alsa-ucm-conf-aurora`, `media-libs/aurora-audio`, `media-sound/speakerguardd-v2`, `media-sound/aurora-speaker-upgrade` (`app-arch/lzfse`) — speakerguardd v2 is the only speaker stack |
 | **SEP & Touch ID** | libfprint/fprintd + xART + PAM + FIDO2/SSH/LUKS2 | `@aurora-sep` (`sys-auth/aurora-sep`, `libfprint-aurora`, `fprintd-aurora`, `aurora-xart`, `aurora-touchid-rearm`, `aurora-sep-host-state`, `aurora-fido`, `aurora-sep-sk`, `aurora-sep-luks`) |
 | **Apple Neural Engine (ANE)** | Kernel `DRM_ACCEL_ANE` + userspace tools & MIL compiler | `@aurora-ane` (`dev-util/omarchy-ane-tools`, `dev-util/mil-hwx-compiler`) |
 | **Hardware & platform tools** | NVRAM/bless/BT/Wi-Fi sync, ALS, camera denoise, HDMI-CEC, udev/oomd fixes, AirDrop, eGPU | `@aurora-tools` (`aurora-bless`, `aurora-system-fixes`, `aurora-kbd-light`, `aurora-camera-denoise`, `aurora-cec`, `aurora-diag`), plus opt-in `net-wireless/omdrop-awdl`, `x11-misc/aurora-nvidia-egpu`, `aurora-m5-platform-config`, `aurora-neo-platform-config` |
@@ -172,16 +172,16 @@ For GPU LLM inference (e.g. `llama.cpp`), `media-libs/mesa-aurora` provides Vulk
 ### Audio & speaker protection (`speakerguardd-v2`)
 
 Running built-in speakers unprotected can physically damage them.
-Enable **only one** speaker protection daemon:
+`speakerguardd v2` is the only speaker stack (`speakersafetyd`, `speakersafetyd-aurora-profiles` and `speakerguardd` 0.1 are retired upstream; `media-libs/aurora-audio` installs no Asahi speaker graph and pulls this stack in):
 
-- **New stack (`media-sound/speakerguardd-v2` + `media-sound/aurora-speaker-upgrade`)**: in-graph LV2 speaker protection (`speakerguardd 1.0`, replaces `speakersafetyd`). `aurora-speaker-upgrade` pulls in `app-arch/lzfse` and `speakerguardd-v2`, fetches your Mac's Apple audio tuning bundle from the pinned macOS restore image, extracts calibration, runs the silent self-check, and switches the speakers over. Apply the Aurora PipeWire patches first, then:
+- **`media-sound/speakerguardd-v2` + `media-sound/aurora-speaker-upgrade`**: in-graph LV2 speaker protection (`speakerguardd 1.0`). `aurora-speaker-upgrade` pulls in `app-arch/lzfse` and `speakerguardd-v2`, fetches your Mac's Apple audio tuning bundle from the pinned macOS restore image, extracts calibration, runs the silent self-check, and switches the speakers over. Apply the Aurora PipeWire patches first, then:
   ```sh
   sudo emerge -av media-sound/aurora-speaker-upgrade
   sudo aurora-speaker-upgrade --check   # dry run: fetch, compile & self-check
   sudo aurora-speaker-upgrade           # switch speakers if self-check passes
   ```
   (Or enable `aurora-speaker-upgrade.service` for boot-time migration, and `speakerguardd-v2.{service,seat.path,mic.service,sleep.service}` + user `speakerguardd-v2-{graph,session}.service`.)
-- **Legacy stack**: `sys-apps/speakersafetyd` + `sys-apps/speakersafetyd-aurora-profiles`.
+- **Legacy `sys-apps/speakersafetyd` is no longer used by any package here** and cannot be installed next to `speakerguardd-v2` (blocker). A Mac that v2 does not qualify keeps its speakers at the kernel floor.
 
 ### Hardware & platform tools (`@aurora-tools`)
 
