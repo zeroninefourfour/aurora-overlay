@@ -10,7 +10,7 @@
 
 EAPI=8
 
-COMMIT="afdd3215189cb5badb85d22bdb255df4a7b3a9fa"
+COMMIT="fe437af44aa22775d876441a9afb70adcccc8f8a"
 
 DESCRIPTION="Wi-Fi/Bluetooth firmware read from the installed macOS system volume (Aurora)"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-installer/tree/main/tools/wifi-firmware"

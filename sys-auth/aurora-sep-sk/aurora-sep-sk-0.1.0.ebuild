@@ -5,7 +5,7 @@ EAPI=8
 
 inherit toolchain-funcs udev
 
-COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
+COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
 
 DESCRIPTION="OpenSSH ecdsa-sk security-key provider backed by the Apple Secure Enclave"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"

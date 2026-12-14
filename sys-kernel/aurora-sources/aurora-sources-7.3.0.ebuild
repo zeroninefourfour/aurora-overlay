@@ -22,7 +22,7 @@ inherit kernel-2 rust
 detect_version
 detect_arch
 
-COMMIT="9125b31475836ce0a6634df45b539c6d604f36a5"
+COMMIT="acc5677327eb01f2ae9c0411d46c4ce13666cfa3"
 
 DESCRIPTION="Aurora Silicon (Apple Silicon) kernel sources"
 HOMEPAGE="https://github.com/aurora-silicon/linux"

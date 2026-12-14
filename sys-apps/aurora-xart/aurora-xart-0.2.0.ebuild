@@ -6,7 +6,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{11..15} )
 inherit python-single-r1
 
-COMMIT="3b5f10d809ec65a247bc7de1babcc803ed23cc22"
+COMMIT="38081795d4e95d262f5117be8a36fadcccb5af99"
 
 DESCRIPTION="Inspect and manage the Linux side of the Apple Secure Enclave and xART state"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-xart"

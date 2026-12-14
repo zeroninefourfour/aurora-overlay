@@ -5,7 +5,7 @@ EAPI=8
 
 inherit pam toolchain-funcs
 
-COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
+COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
 
 DESCRIPTION="Unlock LUKS2 volumes with the Apple Secure Enclave (cryptsetup token and PAM)"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"

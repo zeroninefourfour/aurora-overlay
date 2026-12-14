@@ -6,7 +6,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{11..15} )
 inherit python-single-r1 systemd
 
-COMMIT="068b56677595bd5db90769c633f3cb21d91da27d"
+COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
 
 DESCRIPTION="Recover an Apple SEP host-state store left truncated by a power cut"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"

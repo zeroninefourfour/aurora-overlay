@@ -10,7 +10,7 @@ EAPI=8
 LLVM_COMPAT=( 22 )
 inherit meson llvm-r2
 
-COMMIT="6062e8516c0a751bc8e50f5d604a17395923189f"
+COMMIT="23240ad07345073ae6e12a0323a23418e0664fe2"
 
 DESCRIPTION="Open replacement firmware for the Apple Video Decoder (AVD)"
 HOMEPAGE="https://github.com/aurora-silicon/avd-fw"
