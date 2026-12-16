@@ -60,6 +60,7 @@ COMPONENT_MAP: dict[str, list[str]] = {
     ],
     "aurora-cec": ["sys-apps/aurora-cec"],
     "aurora-nvidia-egpu": ["x11-misc/aurora-nvidia-egpu"],
+    "aurora-nvidia-egpu-upload-shadow": ["x11-misc/aurora-nvidia-egpu-upload-shadow"],
     "libva-v4l2-request-avd": ["media-libs/libva-v4l2-request-avd"],
     "avd-fw": ["sys-firmware/avd-fw"],
     "upower-aurora": ["sys-power/upower-aurora"],

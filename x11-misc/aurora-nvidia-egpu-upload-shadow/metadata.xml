@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>zeroninefourfour@users.noreply.github.com</email>
+		<name>gentoo-aurora contributors</name>
+	</maintainer>
+	<longdescription>Opt-in Vulkan ICD shim that promotes eligible host-visible upload allocations into device-local VRAM for NVIDIA eGPUs attached over Thunderbolt/USB4 to Apple Silicon Macs. Selected per application with VK_DRIVER_FILES; it wraps the real NVIDIA ICD.</longdescription>
+</pkgmetadata>
