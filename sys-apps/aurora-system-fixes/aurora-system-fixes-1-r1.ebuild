@@ -5,7 +5,7 @@ EAPI=8
 
 inherit systemd udev
 
-DESCRIPTION="Aurora Apple Silicon udev rules, hwdb, libinput quirks, ANE /dev/accel permissions, and systemd drop-ins"
+DESCRIPTION="Aurora Apple Silicon udev rules, hwdb, accel permissions and systemd drop-ins"
 HOMEPAGE="https://github.com/aurora-silicon/alarm-aurora"
 S="${WORKDIR}"
 
@@ -27,13 +27,18 @@ src_install() {
 		"${FILESDIR}/61-aurora-dmi-id.rules" \
 		"${FILESDIR}/62-aurora-gpu-render-only.rules" \
 		"${FILESDIR}/63-aurora-wake-for-network.rules" \
-		"${FILESDIR}/64-aurora-trackpad-clicks.rules"
+		"${FILESDIR}/63-aurora-wake-usb-hid.rules" \
+		"${FILESDIR}/64-aurora-trackpad-clicks.rules" \
+		"${FILESDIR}/66-aurora-ddc-i2c.rules" \
+		"${FILESDIR}/70-aurora-accel.rules"
+
+	# Group for /dev/accel (the Neural Engine); systemd-sysusers.service
+	# creates it at boot, ahead of systemd-udevd.
+	insinto /usr/lib/sysusers.d
+	newins "${FILESDIR}/aurora-accel.sysusers" aurora-accel.conf
 
 	exeinto /usr/lib/aurora
 	doexe "${FILESDIR}/aurora-wake-for-network"
-
-	insinto /usr/share/libinput
-	doins "${FILESDIR}/60-aurora-trackpad-palms.quirks"
 
 	insinto /usr/share/glib-2.0/schemas
 	doins "${FILESDIR}/60_aurora-apple-keys.gschema.override"
@@ -42,7 +47,20 @@ src_install() {
 	doins "${FILESDIR}/60-aurora-dmi-vendor.hwdb" "${FILESDIR}/60-aurora-gpu-switcheroo.hwdb"
 
 	insinto /usr/lib/systemd/system.conf.d
-	doins "${FILESDIR}/90-aurora-reboot-watchdog.conf"
+	doins "${FILESDIR}/90-aurora-reboot-watchdog.conf" \
+		"${FILESDIR}/90-aurora-mount-ratelimit.conf" \
+		"${FILESDIR}/90-aurora-shutdown-timeouts.conf"
+	insinto /usr/lib/systemd/user.conf.d
+	newins "${FILESDIR}/90-aurora-user-shutdown-timeouts.conf" 90-aurora-shutdown-timeouts.conf
+
+	# Mount binfmt_misc before local-fs.target completes, so
+	# systemd-binfmt does not stall sysinit.target on the automount.
+	insinto /usr/lib/systemd/system/systemd-binfmt.service.d
+	newins "${FILESDIR}/binfmt-eager-mount.conf" 50-aurora-eager-mount.conf
+
+	# 16 KiB page kernels: mTHP defaults (see the file).
+	insinto /usr/lib/tmpfiles.d
+	doins "${FILESDIR}/99-aurora-mthp-2m.conf"
 
 	insinto /usr/lib/systemd/user/app.slice.d
 	doins "${FILESDIR}/10-aurora-oomd.conf"
@@ -85,8 +103,9 @@ src_install() {
 
 pkg_postinst() {
 	udev_reload
-	elog "To apply ANE /dev/accel group permissions and hwdb updates immediately:"
-	elog "  systemd-sysusers aurora-accel.conf && systemd-hwdb update && udevadm trigger --subsystem-match=accel --action=add"
+	elog "To apply the ANE /dev/accel group permissions, hwdb updates and the"
+	elog "THP defaults without a reboot:"
+	elog "  systemd-sysusers aurora-accel.conf && systemd-hwdb update && udevadm trigger --subsystem-match=accel --action=add && systemd-tmpfiles --create 99-aurora-mthp-2m.conf"
 	elog "Enable power defaults service:"
 	elog "  systemctl enable --now aurora-power-defaults.service"
 }
