@@ -5,6 +5,9 @@
 		<name>Aurora Gentoo overlay</name>
 		<email>zeroninefourfour@users.noreply.github.com</email>
 	</maintainer>
+	<use>
+		<flag name="framing">Build the Center Stage face-framing plugin (needs OpenCV 4.8 or later); the Arch package aurora-camera-denoise-framing</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">aurora-silicon/camera-denoise</remote-id>
 	</upstream>
