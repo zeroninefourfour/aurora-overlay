@@ -5,7 +5,7 @@ EAPI=8
 
 inherit cmake
 
-COMMIT="d0165c3130ad38d3a0d9903fbec46b8cb07b2d8b"
+COMMIT="5c4878c282216b257dfb6abf541c895973fe99b8"
 CPPOPTPARSE_COMMIT="9f94388a339fcbb0bc95c17768eb786c85988f6e"
 DRM_HEADERS_COMMIT="3e49836995c1dcb3df709440ad2f270b569c6a5f"
 JEMALLOC_COMMIT="8436195ad5e1bc347d9b39743af3d29abee59f06"
@@ -61,6 +61,7 @@ PATCHES=(
 	"${FILESDIR}/0001-FEXInterpreter-name-the-distribution-RootFS-package.patch"
 	"${FILESDIR}/0002-FEXServer-run-the-RootFS-image-FUSE-helper-with-native-pages.patch"
 	"${FILESDIR}/0003-Config-read-a-runtime-system-config-over-the-global-one.patch"
+	"${FILESDIR}/0004-FEXServerClient-isolate-flatpak-sandbox-socket.patch"
 )
 
 src_unpack() {
