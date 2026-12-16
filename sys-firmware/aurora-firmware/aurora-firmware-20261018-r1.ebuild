@@ -1,13 +1,18 @@
 # Copyright 2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 #
-# Port of alarm-aurora aurora-firmware 20261018. The package has no
-# upstream tarball: its payload is the scripts/units in files/, copied
-# byte-identically from alarm-aurora (sha256s match its PKGBUILD).
+# Port of alarm-aurora aurora-firmware 20261018-18 (alarm-aurora rtb1).
+# The package has no upstream tarball: its payload is the scripts/units in
+# files/, copied byte-identically from alarm-aurora (sha256s match its
+# PKGBUILD). These files are NOT covered by scripts/sync-upstream.py: when
+# alarm-aurora changes packages/aurora-firmware, copy them again and port
+# aurora-vendor.install changes into files/dracut-module-setup.sh.
 #
 # What it does: drivers that request per-machine firmware during probe
 # (aop, mt7932 radios, dockchannel-hid keyboard/trackpad) are
-# blacklisted from modalias autoload. In the initrd, the vendor
+# blacklisted from modalias autoload (xhci-pci too: it is a module on
+# current Aurora kernels and its ASMedia controllers need the vendor
+# firmware, so it is loaded after the handoff). In the initrd, the vendor
 # firmware is extracted from the ESP (vendorfw/firmware.cpio, as put
 # there by the installer / asahi-firmware tooling), the firmware_class
 # search path is pointed at it, and only then are the peripherals
@@ -37,6 +42,8 @@ RDEPEND="
 	app-shells/bash
 	net-wireless/wireless-regdb
 	sys-apps/asahi-scripts
+	sys-apps/coreutils
+	sys-apps/findutils
 	sys-apps/kmod
 	sys-apps/util-linux
 	initramfs? ( sys-kernel/dracut )
@@ -74,5 +81,7 @@ pkg_postinst() {
 	if use initramfs; then
 		elog "Rebuild the initramfs so the Aurora vendor-firmware"
 		elog "dracut module is included, e.g.:  dracut --force"
+		elog "(required after this update: xhci-pci is now loaded after"
+		elog "the firmware handoff, and regulatory.db is bundled.)"
 	fi
 }
