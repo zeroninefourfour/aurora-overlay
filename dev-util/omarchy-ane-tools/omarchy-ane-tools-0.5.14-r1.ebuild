@@ -4,7 +4,7 @@
 EAPI=8
 
 PYTHON_COMPAT=( python3_{11..15} )
-inherit python-single-r1 toolchain-funcs udev
+inherit python-single-r1 toolchain-funcs
 
 COMMIT="7a8963096b49409a6a38c7df3358bccd457ab368"
 
@@ -19,7 +19,13 @@ KEYWORDS="-* ~arm64"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 DEPEND="x11-libs/libdrm"
-RDEPEND="${PYTHON_DEPS}"
+# The /dev/accel device policy (70-aurora-accel.rules) and the accel group
+# come from aurora-system-fixes, as in alarm-aurora; shipping them here
+# too would collide with it.
+RDEPEND="
+	${PYTHON_DEPS}
+	>=sys-apps/aurora-system-fixes-1-r1
+"
 BDEPEND="
 	${PYTHON_DEPS}
 	dev-build/make
@@ -49,20 +55,9 @@ src_install() {
 		insinto "/usr/share/omarchy-ane/fixtures/${gen}-anec/add"
 		doins "fixtures/${gen}-anec/add/program-0.anec"
 	done
-
-	# Ship /dev/accel/accel* udev rule and accel group sysusers entry
-	# (in alarm-aurora these live in aurora-system-fixes).
-	udev_dorules "${FILESDIR}/70-aurora-accel.rules"
-	insinto /usr/lib/sysusers.d
-	doins "${FILESDIR}/aurora-accel.conf"
 }
 
 pkg_postinst() {
-	udev_reload
 	elog "Local session users get /dev/accel/accel* access via uaccess."
 	elog "For headless/SSH access, add your user to the 'accel' group."
-}
-
-pkg_postrm() {
-	udev_reload
 }
