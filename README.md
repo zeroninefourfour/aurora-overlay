@@ -16,8 +16,8 @@ upstream `aurora-silicon/alarm-aurora`. Base layer required:
 | Component | Where it lives | Gentoo package / set |
 |---|---|---|
 | Kernel (AGX GPU, DCP display, ISP camera, AOP, SEP, ANE, ASoC audio, SMC, DART, AIC, USB4 / DP Alt, VRR) | In-tree kernel drivers | `sys-kernel/aurora-sources` 7.3.0 (`e5ad520`) + `files/aurora-universal.config` (16K pages, `CTXR_EXECMEM`) |
-| GPU userspace (OpenGL / Vulkan 1.4 Honeykrisp) | Mesa | `media-libs/mesa-aurora` 26.3.0 + `dev-util/mesa_clc` 26.3.0 |
-| Flatpak GPU acceleration | Freedesktop 25.08/26.08 GL extension | `media-libs/aurora-flatpak-gl` 26.3.0 (opt-in) |
+| GPU userspace (OpenGL / Vulkan 1.4 Honeykrisp) | Mesa | `media-libs/mesa-aurora` 27.0.0 + `dev-util/mesa_clc` 27.0.0 |
+| Flatpak GPU acceleration | Freedesktop 25.08/26.08 GL extension | `media-libs/aurora-flatpak-gl` 27.0.0 (opt-in) |
 | Video decode (AVD) | Kernel + open firmware + VA-API | `sys-firmware/avd-fw` + `media-libs/libva-v4l2-request-avd` |
 | Boot chain (Stage 2) | Aura (m1n1 fork) + U-Boot + early-KMS | `sys-boot/aura`, `sys-boot/uboot-aurora`, `sys-apps/aurora-boot` (dracut `98aurora-early-kms`) |
 | Wi-Fi / BT / peripheral firmware | Extracted from your own macOS | `sys-firmware/asahi-firmware` (`::asahi`), `sys-firmware/aurora-firmware`, `sys-firmware/aurora-wifi-firmware` |
