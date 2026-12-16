@@ -2,7 +2,7 @@
 # Distributed under the terms of the GNU General Public License v2
 #
 # Aurora variant of net-misc/networkmanager: this is ::gentoo's
-# networkmanager-1.58.1-r3 ebuild with the two patches alarm-aurora's
+# networkmanager-1.58.1-r3 ebuild with the three patches alarm-aurora's
 # networkmanager-aurora applies (shared with fedora-aurora and
 # nixos-aurora):
 #   0001  Arch's GLib test-shadowing fix (upstream MR 2548)
@@ -10,6 +10,8 @@
 #         activated after wake instead of tearing it down and
 #         reconnecting (Wi-Fi associations that survive suspend
 #         would otherwise drop right after resume).
+#   0102  Aurora: with iwd, wait for the first scan instead of failing
+#         an activation that starts before iwd has scanned.
 # It installs the same files as net-misc/networkmanager and blocks it.
 
 EAPI=8
@@ -36,6 +38,7 @@ KEYWORDS="-* ~arm64"
 PATCHES=(
 	"${FILESDIR}/0001-libnm-glib-aux-rename-_s1-variable-to-avoid-shadowing.patch"
 	"${FILESDIR}/0101-manager-keep-wake-on-lan-devices-that-are-still-activated-after-wake.patch"
+	"${FILESDIR}/0102-iwd-wait-for-the-first-scan-instead-of-failing-an-activation.patch"
 )
 
 IUSE="audit bluetooth clat +concheck connection-sharing debug dhcpcd elogind gnutls gtk-doc +introspection iptables iwd libedit +modemmanager nbft +nss nftables ofono ovs policykit +ppp psl resolvconf selinux syslog systemd teamd test +tools vala +wext +wifi"
