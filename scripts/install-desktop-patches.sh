@@ -26,6 +26,7 @@ Available targets:
   media-video/ffmpeg
   media-plugins/gst-plugins-good
   app-emulation/qemu
+  x11-drivers/nvidia-drivers-620.85.02
 EOF
 }
 
@@ -49,6 +50,7 @@ if [[ ${#TARGETS[@]} -eq 0 ]]; then
 		media-video/ffmpeg
 		media-plugins/gst-plugins-good
 		app-emulation/qemu
+		x11-drivers/nvidia-drivers-620.85.02
 	)
 fi
 
