@@ -36,6 +36,6 @@ installkernel() {
 	# still gets the full chain.
 	instmods thunderbolt_apple dwc3-apple hid-apple \
 		apple-pmp mux-apple-display-crossbar appledrm \
-		i2c-pasemi-platform phy-apple-atc phy-ti-cd2e22 tps6598x \
+		i2c-pasemi-platform phy-apple-atc phy-ti-cd2e22 tps6598x spmi-apple-controller \
 		sn201202x phy-apple-t6040-usb2 atc-t6050-dp phy-apple-dptx
 }

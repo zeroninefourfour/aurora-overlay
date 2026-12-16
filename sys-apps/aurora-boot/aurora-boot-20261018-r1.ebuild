@@ -1,7 +1,7 @@
 # Copyright 2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 #
-# Port of alarm-aurora aurora-boot 20261018. Like aurora-firmware,
+# Port of alarm-aurora aurora-boot 20261018 (pkgrel 40). Like aurora-firmware,
 # the payload is files copied byte-identically from alarm-aurora
 # (sha256s match its PKGBUILD). The Arch-specific pieces are handled
 # the Gentoo way:
@@ -20,7 +20,14 @@
 #     aurora-alarm-keyring.service and its presets/drop-in) are NOT
 #     ported: they maintain the pacman keyring, which does not exist
 #     on Gentoo. The aurora-keyring / asahi-alarm-keyring deps go
-#     with them, as does mkinitcpio itself.
+#     with them, as does mkinitcpio itself;
+#   * the opt-in GRUB -> Limine migration (aurora-limine-*,
+#     aurora-ubootvar) and the initramfs usrmerge symlink guard
+#     (aurora-lib-guard) are NOT ported: this overlay boots through
+#     GRUB, and neither has a dracut counterpart here yet;
+#   * the mkinitcpio MODULES+=(apple-mailbox nvme-apple) and
+#     COMPRESSION_OPTIONS=(-1 -T0) of 90-aurora.conf become
+#     force_drivers and compress= in the dracut.conf.d drop-in.
 
 EAPI=8
 
@@ -38,7 +45,7 @@ RDEPEND="
 	sys-apps/asahi-scripts
 	sys-apps/aurora-firstboot
 	sys-apps/aurora-power-budget
-	sys-boot/aura
+	>=sys-boot/aura-1.0.0_beta13
 	sys-boot/grub
 	sys-boot/uboot-aurora
 	sys-firmware/aurora-firmware
@@ -68,8 +75,14 @@ src_install() {
 
 pkg_postinst() {
 	elog "Rebuild the initramfs (dracut --force) to pick up the"
-	elog "98aurora-early-kms module, and re-run grub-mkconfig to"
-	elog "pick up the /etc/default/grub.d snippets."
+	elog "98aurora-early-kms module and the early NVMe load, and re-run"
+	elog "grub-mkconfig to pick up the /etc/default/grub.d snippets."
+	elog "arm64.nomte is now added only on the M5 (apple,t8142); the"
+	elog "M5 Pro/Max (T6050) run with MTE, which needs sys-boot/aura"
+	elog "1.0.0_beta13 or newer to reserve the tag storage."
+	elog "sys-apps/bolt authorizes USB4/Thunderbolt devices, whose PCIe"
+	elog "tunnels the kernel builds only after authorization; alarm-aurora"
+	elog "depends on it. Install it for dock/eGPU use (see the README)."
 	elog "The image preset (units Aurora images keep off) applies"
 	elog "with:  systemctl preset-all"
 }
