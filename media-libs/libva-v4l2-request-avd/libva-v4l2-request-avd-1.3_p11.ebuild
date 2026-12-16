@@ -7,7 +7,7 @@
 EAPI=8
 inherit meson
 
-COMMIT="961df5dfeb9ebd7756106eb42edd12ebd584a5a2"
+COMMIT="5cd3823d06e758c7508498550951f3a8fe1641cf"
 MY_PN="libva-v4l2_request"
 
 DESCRIPTION="VA-API driver for V4L2 stateless decoders, with Apple AVD fixes"

@@ -5,7 +5,7 @@ EAPI=8
 
 inherit meson systemd udev
 
-COMMIT="1a9d40335133bc992ae001a5ad1dd97771418d64"
+COMMIT="eb458c813532b127440004269efaed13896d5d2d"
 
 DESCRIPTION="UPower power management daemon with Aurora macsmc battery time reporting"
 HOMEPAGE="https://github.com/aurora-silicon/upower"

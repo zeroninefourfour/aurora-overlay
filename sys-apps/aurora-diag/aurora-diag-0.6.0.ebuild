@@ -8,7 +8,7 @@ EAPI=8
 
 inherit optfeature
 
-COMMIT="36b412e55329193769d093087ed5e57db0c150f2"
+COMMIT="865530f74b409f0a2c9bdc60ba37f883fc8a1401"
 
 DESCRIPTION="Bring-up diagnostics and regression checks for Apple silicon Macs"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-diag"

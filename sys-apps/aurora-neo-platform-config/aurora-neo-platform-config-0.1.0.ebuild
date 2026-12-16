@@ -8,7 +8,7 @@
 
 EAPI=8
 
-COMMIT="1b727a47696fe2f5d25e4ccd00ee1e42f9b1b94e"
+COMMIT="0d06d3a87be80cb14cc17cf531d2b1cfafb4c671"
 
 DESCRIPTION="Driver-scoped Aurora Neo (J700) NetworkManager and trackpad configuration"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-neo-platform-config"

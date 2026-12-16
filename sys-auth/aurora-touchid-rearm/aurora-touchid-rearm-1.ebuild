@@ -5,7 +5,7 @@ EAPI=8
 
 inherit pam systemd toolchain-funcs
 
-COMMIT="9f762250c4edd43a7193955bfad346a1268cf93a"
+COMMIT="7e41e6c859bde45a6d96eaaeba15abd6f5ca7afb"
 
 DESCRIPTION="Re-arm Apple Touch ID with the user password after a lockout"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"

@@ -9,7 +9,7 @@
 
 EAPI=8
 
-COMMIT="f7123d2206302dcad092262823fc374973e72c84"
+COMMIT="af3bab30797d047de2e5ef22f83f709617b07cbd"
 
 DESCRIPTION="Aurora per-install root encryption and Linux owner setup"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"

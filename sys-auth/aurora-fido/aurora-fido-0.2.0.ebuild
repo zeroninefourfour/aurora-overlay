@@ -6,7 +6,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{11..15} )
 inherit python-single-r1 toolchain-funcs
 
-COMMIT="461e3d81ae55bb3079c094106be1c1de4c9bc242"
+COMMIT="7e41e6c859bde45a6d96eaaeba15abd6f5ca7afb"
 
 DESCRIPTION="Use Apple Touch ID as a FIDO2/U2F security key for WebAuthn, SSH, and pam_u2f"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-sep-userspace"

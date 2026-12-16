@@ -16,7 +16,7 @@
 
 EAPI=8
 
-COMMIT="5c213d0323b8fdc298e44f91ca46b512ec4a7b1d"
+COMMIT="37328c6c581c2dbab096ef785ec05c5f38361d08"
 
 DESCRIPTION="PipeWire/WirePlumber audio configuration for Apple Silicon (Aurora pin)"
 HOMEPAGE="https://github.com/aurora-silicon/asahi-audio"
