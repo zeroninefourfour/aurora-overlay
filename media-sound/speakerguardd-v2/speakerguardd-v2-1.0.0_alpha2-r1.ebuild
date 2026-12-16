@@ -53,7 +53,7 @@ CRATES="
 
 inherit cargo python-single-r1 systemd
 
-COMMIT="b9a33b4ca07fc2826ba737204ab1c40de4399ef9"
+COMMIT="9d5f572d732cf6aa50efe0da24b0b89085f198e6"
 
 DESCRIPTION="In-graph speaker protection for Apple Silicon Macs (speakerguardd 1.0)"
 HOMEPAGE="https://github.com/aurora-silicon/speakerguardd"
@@ -79,6 +79,13 @@ RDEPEND="
 "
 BDEPEND="${PYTHON_DEPS}"
 
+# speakerguardd#422 (a49badc4, merged as d1374a5f): the session tests no
+# longer read the build host's device tree, which failed the CardOrder waits.
+# alarm-aurora applies it too; drop it with the next pin past d1374a5f.
+PATCHES=(
+	"${FILESDIR}/0001-session-keep-the-host-device-tree-out-of-the-CardOrder-waits.patch"
+)
+
 pkg_setup() {
 	python-single-r1_pkg_setup
 	rust_pkg_setup
@@ -86,25 +93,10 @@ pkg_setup() {
 
 src_prepare() {
 	default
-	"${PYTHON}" - << 'PYUNIT' || die
-import re
-from pathlib import Path
-
-lx = '/usr/lib/speakerguardd-v2'
-units = [
-    'speakerguardd.service', 'speakerguardd-provision.service',
-    'speakerguardd-selfcheck.service', 'speakerguardd-switchtest.service',
-    'speakerguardd-seat.service', 'speakerguardd-seat.path',
-    'speakerguardd-session.service', 'speakerguardd-graph.service',
-    'speakerguardd-sleep.service', 'speakerguardd-mic.service',
-]
-for u in units:
-    s = Path('packaging/systemd', u).read_text()
-    s = s.replace('/usr/libexec/speakerguardd/', lx + '/')
-    s = s.replace('ExecStart=/usr/bin/speakerguardd ', f'ExecStart={lx}/speakerguardd ')
-    s = re.sub(r'\bspeakerguardd(-[a-z]+)?\.(service|path)\b', r'speakerguardd-v2\1.\2', s)
-    Path(u.replace('speakerguardd', 'speakerguardd-v2', 1)).write_text(s)
-PYUNIT
+	# The upstream units, under their own names, with the programs where this
+	# package installs them; the script also asserts their wiring (gate,
+	# ordering, capabilities) so a unit change upstream fails the build here.
+	"${PYTHON}" "${FILESDIR}/gen-units.py" || die "unit generation failed"
 }
 
 src_compile() {
@@ -113,6 +105,11 @@ src_compile() {
 
 src_test() {
 	cargo_src_test -p sgv2-core -p sgv2-lv2 -p sgv2-supervisor -p aurora-speaker-tuning
+
+	local t
+	for t in provision wiring verify session; do
+		"${PYTHON}" -I "packaging/session/test_${t}.py" || die "test_${t}.py failed"
+	done
 }
 
 src_install() {
@@ -127,6 +124,10 @@ src_install() {
 	doins crates/sgv2-lv2/lv2/sgv2.lv2/*.ttl
 	exeinto /usr/$(get_libdir)/lv2/sgv2.lv2
 	doexe "${target_dir}/libsgv2_lv2.so"
+	# Every plugin the bundle names must be the library installed beside it.
+	if grep -ho 'lv2:binary <[^>]*>' crates/sgv2-lv2/lv2/sgv2.lv2/*.ttl | grep -v '<libsgv2_lv2.so>'; then
+		die "The sgv2 bundle names a library this package does not install"
+	fi
 
 	exeinto "${lx}"
 	doexe packaging/session/{speakerguardd-provision,speakerguardd-gate,speakerguardd-selfcheck,speakerguardd-session}
