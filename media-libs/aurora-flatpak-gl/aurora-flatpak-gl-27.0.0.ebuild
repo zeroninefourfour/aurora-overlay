@@ -13,21 +13,23 @@
 # (which downloads Freedesktop SDKs + LLVM sources and spawns bubblewrap).
 # Because Portage's network-sandbox / usersandbox / pid-sandbox intentionally
 # prohibit nested bwrap and network access in src_compile, this package
-# installs the pinned build recipe, validator, environment drop-ins, and the
-# `aurora-flatpak-gl` lifecycle helper. Build and enable on the host after
-# emerging:
+# installs the pinned build recipe, validator, environment drop-ins, the
+# per-user login helper and the `aurora-flatpak-gl` lifecycle helper. Build and
+# enable on the host after emerging:
 #   sudo aurora-flatpak-gl build
 #   sudo aurora-flatpak-gl enable
 
 EAPI=8
+
+inherit systemd
 
 DESCRIPTION="Aurora Mesa Flatpak GL extension builder and manager (Freedesktop 25.08/26.08)"
 HOMEPAGE="https://github.com/aurora-silicon/alarm-aurora"
 S="${WORKDIR}"
 
 # Must stay in lockstep with media-libs/mesa-aurora-${PV} and scripts/sources.json.
-COMMIT="d4ad4a4dce6d1d23ecd897d6d73fadf9ab618614"
-MESA_SHA256="6f8d930b3d846af6416dab55c82a9ccf8ec0d4cbbbe739016262268d7dc9ec4b"
+COMMIT="64e8a270a70550f285b059c0f15790ddab4cf34b"
+MESA_SHA256="5c48a012c227a170773b7d17d955680ecaa484b9fc15c7295b43104e6b4fc217"
 
 LICENSE="MIT"
 SLOT="0"
@@ -65,6 +67,17 @@ src_install() {
 	EOF
 	insinto /usr/share/aurora-flatpak-gl
 	doins "${T}/pin.env"
+
+	# Applies the host's driver defaults to user-installed Flatpaks at
+	# login (alarm-aurora's aurora-flatpak-gl-user.service); the unit
+	# copies the helper into the runtime directory and runs it from there.
+	exeinto /usr/libexec/aurora-flatpak-gl
+	doexe "${FILESDIR}/user-gl.py"
+	sed -e 's|/usr/lib/aurora-flatpak-gl/user-gl.py|/usr/libexec/aurora-flatpak-gl/user-gl.py|' \
+		"${FILESDIR}/aurora-flatpak-gl-user.service" > "${T}/aurora-flatpak-gl-user.service" || die
+	systemd_douserunit "${T}/aurora-flatpak-gl-user.service"
+	dosym ../aurora-flatpak-gl-user.service \
+		"$(systemd_get_userunitdir)/default.target.wants/aurora-flatpak-gl-user.service"
 
 	insinto /usr/lib/environment.d
 	doins "${FILESDIR}/60-aurora-flatpak-gl.conf"

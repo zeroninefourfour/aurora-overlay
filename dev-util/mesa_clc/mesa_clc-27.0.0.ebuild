@@ -2,6 +2,8 @@
 # Distributed under the terms of the GNU General Public License v2
 #
 # mesa_clc + asahi_clc + vtn_bindgen2 built from the Aurora mesa tree
+# (the AGX sources moved from src/asahi to src/aurora in 27.0.0; the compiler
+# keeps its asahi_clc name and the old -Dtools=asahi spelling is deprecated)
 # (shared sources.json pin with media-libs/mesa-aurora). Follows
 # ::gentoo's dev-util/mesa_clc split: the CL compilers link LLVM and
 # libclc, so they live in this package and the packaged mesa uses the
@@ -17,11 +19,11 @@ PYTHON_COMPAT=( python3_{12..15} )
 
 inherit llvm-r2 meson python-any-r1
 
-COMMIT="d4ad4a4dce6d1d23ecd897d6d73fadf9ab618614"
+COMMIT="64e8a270a70550f285b059c0f15790ddab4cf34b"
 
 DESCRIPTION="Aurora mesa CL compilers (mesa_clc, asahi_clc, vtn_bindgen2)"
 HOMEPAGE="https://github.com/aurora-silicon/mesa"
-SRC_URI="https://codeload.github.com/aurora-silicon/mesa/tar.gz/${COMMIT} -> mesa-aurora-26.3.0.tar.gz"
+SRC_URI="https://codeload.github.com/aurora-silicon/mesa/tar.gz/${COMMIT} -> mesa-aurora-${PV}.tar.gz"
 S="${WORKDIR}/mesa-${COMMIT}"
 
 LICENSE="MIT"
@@ -73,7 +75,7 @@ pkg_setup() {
 }
 
 src_configure() {
-	tools_enable video_cards_asahi asahi
+	tools_enable video_cards_asahi aurora
 
 	tools_list() {
 		local tools="$(sort -u <<< "${1// /$'\n'}")"
@@ -114,7 +116,7 @@ src_configure() {
 src_install() {
 	dobin "${BUILD_DIR}"/src/compiler/clc/mesa_clc
 	dobin "${BUILD_DIR}"/src/compiler/spirv/vtn_bindgen2
-	use video_cards_asahi && dobin "${BUILD_DIR}"/src/asahi/clc/asahi_clc
+	use video_cards_asahi && dobin "${BUILD_DIR}"/src/aurora/clc/asahi_clc
 }
 
 # $1 - VIDEO_CARDS flag (check skipped for "--")

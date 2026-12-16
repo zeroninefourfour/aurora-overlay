@@ -1,8 +1,8 @@
 # Copyright 2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 #
-# Port of alarm-aurora mesa-aurora 26.3.0 (shared sources.json pin,
-# commit d4ad4a4d). The tree is matched to the DRM UAPI of the Aurora
+# Port of alarm-aurora mesa-aurora 27.0.0 (shared sources.json pin,
+# commit 64e8a270). The tree is matched to the DRM UAPI of the Aurora
 # kernel (aurora-sources), which is why this is a pinned snapshot and
 # not ::gentoo's media-libs/mesa.
 #
@@ -67,7 +67,7 @@ RUST_MIN_VER="1.85.0"
 
 inherit cargo meson python-any-r1
 
-COMMIT="d4ad4a4dce6d1d23ecd897d6d73fadf9ab618614"
+COMMIT="64e8a270a70550f285b059c0f15790ddab4cf34b"
 
 DESCRIPTION="Aurora Asahi Gallium, Zink and Honeykrisp drivers (pinned mesa)"
 HOMEPAGE="https://github.com/aurora-silicon/mesa"
@@ -108,7 +108,7 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}
 	vulkan? ( dev-util/vulkan-headers )
-	wayland? ( >=dev-libs/wayland-protocols-1.41 )
+	wayland? ( >=dev-libs/wayland-protocols-1.50 )
 	X? ( x11-base/xorg-proto )
 "
 BDEPEND="
@@ -161,8 +161,10 @@ src_configure() {
 
 	local emesonargs=(
 		-Dplatforms=${platform_str}
-		-Dgallium-drivers=asahi,zink,softpipe
-		-Dvulkan-drivers=$(usex vulkan asahi '')
+		# Mesa 27 moved the AGX sources to src/aurora; the old asahi
+		# spelling is only a deprecated alias.
+		-Dgallium-drivers=aurora,zink,softpipe
+		-Dvulkan-drivers=$(usex vulkan aurora '')
 		-Degl=enabled
 		-Dgbm=enabled
 		-Dglx=dri
@@ -170,7 +172,7 @@ src_configure() {
 		-Dgles2=enabled
 		-Dglvnd=enabled
 		-Dvideo-codecs=all
-		-Dvulkan-layers=
+		-Dvulkan-layers=$(usex vulkan device-select '')
 		-Dexpat=enabled
 		-Dzstd=enabled
 		-Dlmsensors=$(usex lm-sensors enabled disabled)
@@ -198,10 +200,10 @@ src_test() {
 		# alarm's check: the Honeykrisp driver must carry this tree's
 		# git identity ("Borealis" is the asahi vulkan codename).
 		local vk_so
-		vk_so=$(find "${BUILD_DIR}" -name 'libvulkan_asahi.so' | head -n 1)
-		[[ -n ${vk_so} ]] || die "libvulkan_asahi.so not found in build dir"
+		vk_so=$(find "${BUILD_DIR}" -name 'libvulkan_aurora.so' | head -n 1)
+		[[ -n ${vk_so} ]] || die "libvulkan_aurora.so not found in build dir"
 		strings "${vk_so}" | grep -F "(git-${COMMIT:0:10}), Borealis" \
-			|| die "libvulkan_asahi.so lacks the Aurora git version string"
+			|| die "libvulkan_aurora.so lacks the Aurora git version string"
 	fi
 }
 
@@ -218,4 +220,18 @@ src_install() {
 			die "Unexpected compiler runtime dependency: ${binary#${D}}"
 		fi
 	done < <(find "${D}" -name '*.so*' -type f -print0)
+
+	if use vulkan; then
+		# Mesa 27 ships the device-select layer as an implicit layer.
+		# Its manifest names the library without a directory, so the
+		# loader resolves it through the dynamic linker path: both
+		# files must exist, and the name must still match.
+		local layer_json="${ED}/usr/share/vulkan/implicit_layer.d/VkLayer_MESA_device_select.json"
+		[[ -s ${layer_json} ]] \
+			|| die "device-select layer manifest missing: ${layer_json#${D}}"
+		grep -Fq '"library_path": "libVkLayer_MESA_device_select.so"' "${layer_json}" \
+			|| die "device-select manifest no longer names libVkLayer_MESA_device_select.so"
+		[[ -e ${ED}/usr/$(get_libdir)/libVkLayer_MESA_device_select.so ]] \
+			|| die "libVkLayer_MESA_device_select.so not installed in /usr/$(get_libdir)"
+	fi
 }
