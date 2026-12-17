@@ -1,11 +1,20 @@
 name: Upstream pin sync
 
-# Syncs shared aurora-silicon pins from alarm-aurora's sources.json once a day.
-# - Auto-bumps non-Rust / non-git-r3 ebuilds, regenerates BLAKE2B/SHA512
-#   Manifest entries, validates ebuild syntax & Manifests, and opens/updates a
-#   single PR on branch `chore/upstream-sync`.
-# - If only manual items (Rust CRATES, git-r3, new components) changed, opens
-#   or updates the tracking GitHub Issue so nothing is silently missed.
+# Syncs alarm-aurora once a day:
+# - bumps pins (scripts/sync-upstream.py): non-Rust / non-git-r3 ebuilds, with
+#   regenerated BLAKE2B/SHA512 Manifest entries;
+# - refreshes every file that is meant to be a byte-identical copy of
+#   alarm-aurora's (FILESDIR payloads, kernel config, patches/portage) and bumps
+#   the ebuild revision (scripts/check-payload-drift.py);
+# - opens/updates the single PR on branch `chore/upstream-sync`, dispatches CI on
+#   it (a PR opened with GITHUB_TOKEN does not start CI by itself), and closes
+#   it when nothing is left to sync;
+# - keeps one tracking issue for what only a person can do (Rust crates, new
+#   components, files that were ported by hand, unreviewed upstream files).
+#
+# The PR cannot merge while the boot-chain train (kernel, Aura, U-Boot,
+# aurora-bless, Mesa) has an unported change: see the `upstream-gate` job in
+# ci.yml and docs/upstream-sync.md.
 
 on:
   schedule:
@@ -21,6 +30,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
 
 jobs:
   sync:
@@ -28,35 +38,67 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check out alarm-aurora (payload files)
+        uses: actions/checkout@v4
+        with:
+          repository: aurora-silicon/alarm-aurora
+          path: .alarm
+          sparse-checkout: packages
+
       - name: Sync upstream pins
         id: sync
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           DRY_FLAG=""
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$DRY_RUN" = "true" ]; then
             DRY_FLAG="--dry-run"
           fi
           python3 scripts/sync-upstream.py $DRY_FLAG \
-            --report /tmp/report.md \
+            --report "$RUNNER_TEMP/report.md" \
             --github-output "$GITHUB_OUTPUT"
-          cat /tmp/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Refresh copied payload files
+        id: drift
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          FIX_FLAG="--fix"
+          if [ "$DRY_RUN" = "true" ]; then
+            FIX_FLAG=""
+          fi
+          python3 scripts/check-payload-drift.py --alarm .alarm $FIX_FLAG \
+            --report "$RUNNER_TEMP/drift.md" \
+            --github-output "$GITHUB_OUTPUT"
+          { echo; cat "$RUNNER_TEMP/drift.md"; } >> "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Did anything change?
+        id: diff
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "dirty=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dirty=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Sanity-check updated ebuilds and Manifests
-        if: steps.sync.outputs.has_changes == 'true' && inputs.dry_run != true
+        if: steps.diff.outputs.dirty == 'true' && inputs.dry_run != true
         run: |
           fail=0
           while IFS= read -r f; do
             bash -n "$f" || { echo "::error file=$f::bash -n failed"; fail=1; }
-          done < <(find . -name '*.ebuild' | sort)
+          done < <(find . -name '*.ebuild' -not -path './.alarm/*' | sort)
           while IFS= read -r m; do
             awk '($1=="DIST" && NF<6) {print FILENAME": incomplete DIST line: "$0; bad=1} END{exit bad}' "$m" \
               || fail=1
-          done < <(find . -name Manifest | sort)
+          done < <(find . -name Manifest -not -path './.alarm/*' | sort)
           exit $fail
 
       - name: Create or update Pull Request
-        if: steps.sync.outputs.has_changes == 'true' && inputs.dry_run != true
+        id: cpr
+        if: steps.diff.outputs.dirty == 'true' && inputs.dry_run != true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ github.token }}
@@ -64,19 +106,47 @@ jobs:
           delete-branch: true
           commit-message: "chore: sync upstream aurora-silicon pins"
           title: "chore: sync upstream aurora-silicon pins"
-          body-path: /tmp/report.md
+          body-path: ${{ runner.temp }}/report.md
+          draft: ${{ steps.sync.outputs.train_blocked == 'true' }}
 
-      - name: Open or update tracking issue (when manual review needed and no PR opened)
-        if: steps.sync.outputs.has_changes != 'true' && steps.sync.outputs.has_manual == 'true' && inputs.dry_run != true
+      - name: Run CI on the PR branch
+        # A PR opened with GITHUB_TOKEN does not trigger pull_request workflows,
+        # so without this the sync PR would sit with no checks at all.
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref chore/upstream-sync
+
+      - name: Close the sync PR when nothing is left to sync
+        if: steps.diff.outputs.dirty != 'true' && inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          pr=$(gh pr list --head chore/upstream-sync --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr close "$pr" --delete-branch \
+              --comment "Everything this PR carried is already on main, so there is nothing left to sync. A new PR opens when the next upstream change arrives."
+          fi
+
+      - name: Open, update or close the tracking issue
+        # What only a person can do: Rust crates, new components, files ported by
+        # hand that changed upstream again, unreviewed upstream files.
+        if: inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_MANUAL: ${{ steps.sync.outputs.has_manual }}
+          DRIFT_LEFT: ${{ steps.drift.outputs.drift_left }}
+        run: |
           existing=$(gh issue list --state open --search 'in:title "Upstream pins changed"' --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue edit "$existing" --body-file /tmp/report.md
-            gh issue comment "$existing" --body "Updated upstream check ($(date -u +%F)). See issue description for latest diff."
-          else
-            gh issue create \
-              --title "Upstream pins changed ($(date -u +%F))" \
-              --body-file /tmp/report.md
+          if [ "$HAS_MANUAL" = "true" ] || [ "$DRIFT_LEFT" = "true" ]; then
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --body-file "$RUNNER_TEMP/report.md"
+              gh issue comment "$existing" --body "Updated upstream check ($(date -u +%F)). See the issue description for the latest diff."
+            else
+              gh issue create \
+                --title "Upstream pins changed ($(date -u +%F))" \
+                --body-file "$RUNNER_TEMP/report.md"
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Nothing needs a manual port any more."
           fi

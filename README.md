@@ -252,3 +252,13 @@ Intentionally not ported:
 - `mesa-aurora-fex-guest`, `aurora-steam-native`, `aurora-proton` (require an x86_64/i686 cross-compiled multilib Mesa guest layer).
 - `update-aura` (Arch `bootchain_arch.py` / mkinitcpio / Limine specific; Gentoo uses `update-m1n1` via `sys-boot/aura`'s symlink).
 - `opencl-rusticl-aurora` / `vulkan-lavapipe-aurora` (enable the corresponding USE flags on `media-libs/mesa-aurora` directly on Gentoo).
+
+---
+
+## Maintaining the pins
+
+Pins follow `aurora-silicon/alarm-aurora` via a scheduled workflow that opens a
+`chore/upstream-sync` PR. CI fetches/unpacks the changed ebuilds and applies their
+patches, flags stale copied payload files, and blocks the PR while the boot-chain train
+(kernel, aura, U-Boot, aurora-bless, Mesa) is incomplete. See
+[docs/upstream-sync.md](docs/upstream-sync.md) for how to handle each report.

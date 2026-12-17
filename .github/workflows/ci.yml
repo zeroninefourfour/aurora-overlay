@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Pull requests opened with the default GITHUB_TOKEN (the upstream sync bot)
+  # do not trigger pull_request workflows; upstream-watch.yml dispatches this
+  # one on the bot branch instead.
+  workflow_dispatch:
 
 jobs:
   sanity:
@@ -48,6 +52,102 @@ jobs:
               || fail=1
           done < <(find . -name Manifest | sort)
           exit $fail
+
+  scripts:
+    name: Script unit tests and workflow lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (payload drift tool)
+        run: python3 -m unittest discover -s tests -b -v
+      - name: payload-map.json is consistent with the tree
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, sys
+          m = json.load(open('scripts/payload-map.json'))
+          bad = [k for k in m['packages'] if not pathlib.Path(k, 'files').is_dir()]
+          bad += [f'patches:{k}' for k in m['patch_sets'] if not pathlib.Path('patches/portage', k).is_dir()]
+          bad += [f'train:{k}' for k in m['train_packages'] if not pathlib.Path(k).is_dir()]
+          for b in bad:
+              print(f"::error file=scripts/payload-map.json::{b} does not exist in the overlay")
+          sys.exit(1 if bad else 0)
+          EOF
+
+  ebuild-verify:
+    name: Ebuilds fetch, unpack and take their patches (Gentoo container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: List the ebuilds and patch sets this change touches
+        id: list
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push)
+              base="$PUSH_BEFORE"
+              if [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+                base=$(git rev-parse HEAD~1)
+              fi ;;
+            *)
+              git fetch --no-tags origin main
+              base=$(git merge-base origin/main HEAD) ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 scripts/ci/verify-ebuilds.py --list-changed "$base" > "$RUNNER_TEMP/out/list.txt"
+          echo "Changed relative to $base:"
+          cat "$RUNNER_TEMP/out/list.txt"
+          echo "count=$(grep -c . "$RUNNER_TEMP/out/list.txt" || true)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify in a Gentoo container
+        if: steps.list.outputs.count != '0'
+        run: |
+          docker create -v /var/db/repos/gentoo --name portage gentoo/portage:latest > /dev/null
+          docker run --rm --volumes-from portage \
+            -v "$PWD:/overlay:ro" -v "$RUNNER_TEMP/out:/out" \
+            gentoo/stage3:latest \
+            /bin/bash /overlay/scripts/ci/run-in-container.sh /out/list.txt
+
+      - name: Report
+        if: always() && steps.list.outputs.count != '0'
+        run: |
+          if [ -f "$RUNNER_TEMP/out/report.md" ]; then
+            cat "$RUNNER_TEMP/out/report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  upstream-gate:
+    name: Upstream sync PR is complete (boot-chain train)
+    # Only the sync bot's branch: it must not merge while kernel, Aura, U-Boot,
+    # aurora-bless and Mesa are not all ported (they ship as one set).
+    if: >-
+      (github.event_name == 'pull_request' && github.head_ref == 'chore/upstream-sync') ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name == 'chore/upstream-sync')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: aurora-silicon/alarm-aurora
+          path: .alarm
+          sparse-checkout: packages
+      - name: Pins of the boot-chain train
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/sync-upstream.py --dry-run --fail-on-train --report "$RUNNER_TEMP/sync.md"
+      - name: Payload files of the boot-chain train
+        run: python3 scripts/check-payload-drift.py --alarm .alarm --strict-train
+      - name: Summary
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/sync.md" ] && cat "$RUNNER_TEMP/sync.md" >> "$GITHUB_STEP_SUMMARY" || true
 
   pkgcheck:
     name: pkgcheck (informational)
