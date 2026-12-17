@@ -328,11 +328,6 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Do not modify files or download tarballs")
     ap.add_argument("--report", type=Path, help="Write Markdown report to this path")
     ap.add_argument("--github-output", type=Path, help="Append key=value outputs for GitHub Actions")
-    ap.add_argument(
-        "--fail-on-train",
-        action="store_true",
-        help="Exit 1 when a boot-chain train component still has an unported change (merge gate)",
-    )
     args = ap.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -424,15 +419,6 @@ def main() -> int:
 
     train_pending = sorted(pending & train)
     report_lines: list[str] = ["## Upstream Aurora Silicon Sync Summary", ""]
-    if train_pending:
-        report_lines.extend([
-            "> **Merge blocked: the boot-chain train is incomplete.** These components changed upstream but "
-            "need a manual port: " + ", ".join(f"`{c}`" for c in train_pending) + ". "
-            "Kernel, Aura, U-Boot, aurora-bless and Mesa are released together by alarm-aurora; "
-            "merging only part of them gives a mismatched boot chain. Port them first "
-            "(see `docs/upstream-sync.md`), then re-run this workflow.",
-            "",
-        ])
     if auto_updated:
         report_lines.append("### Auto-bumped packages")
         report_lines.extend(auto_updated)
@@ -469,14 +455,10 @@ def main() -> int:
         with args.github_output.open("a", encoding="utf-8") as fh:
             fh.write(f"has_changes={'true' if has_changes else 'false'}\n")
             fh.write(f"has_manual={'true' if has_manual else 'false'}\n")
-            fh.write(f"train_blocked={'true' if train_pending else 'false'}\n")
+            # Whether that blocks a merge is decided by scripts/train_gate.py: only a
+            # PR that also changes part of the train is held back.
+            fh.write(f"train_pending={','.join(train_pending)}\n")
 
-    if args.fail_on_train and train_pending:
-        print(
-            "boot-chain train incomplete, unported: " + ", ".join(train_pending),
-            file=sys.stderr,
-        )
-        return 1
     return 1 if errors else 0
 
 

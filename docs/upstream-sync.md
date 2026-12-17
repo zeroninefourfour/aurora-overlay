@@ -25,11 +25,26 @@ or a kernel, and nothing runs on hardware.
 ## The boot-chain train
 
 Kernel (`kernel-aurora`), `aura`, `uboot-aurora`, `aurora-bless` and
-`mesa-aurora` are released together by alarm-aurora. If any of them changed
-upstream and cannot be bumped automatically (Rust crates, new build logic), the
-sync PR gets a banner and the `upstream-gate` check fails, so a partial boot
-chain cannot be merged. The list lives in `scripts/payload-map.json`
-(`train_components`, `train_packages`).
+`mesa-aurora` are released together by alarm-aurora. The danger is a PR that
+moves *part* of them while the rest is still unported: that is a boot chain
+that never existed upstream. So the gate (`scripts/train_gate.py`) blocks only
+when both are true:
+
+- the PR **touches** the train: a file under one of `train_packages` changed
+  (also by the payload refresh), or the pin of a `train_components` entry in
+  `scripts/sources.json` moved;
+- part of the train is **pending**: a train component the bot could not port
+  (Rust crates, new build logic), or unresolved payload drift in a train package.
+
+Then the PR is converted to a draft, gets a "Merge blocked" banner and the
+`upstream-gate` check fails. A PR that does not touch the train (for example
+only `aurora-firstboot` and friends) is *not* held back; it gets a one-line
+heads-up and the pending ports stay in the tracking issue. The lists live in
+`scripts/payload-map.json` (`train_components`, `train_packages`).
+
+The draft state is set when the PR is created and re-synced on every run
+(`gh pr ready [--undo]`), because create-pull-request cannot change it later.
+If you un-draft a blocked PR by hand, the next run converts it back.
 
 ## What to do with each kind of report
 
@@ -77,7 +92,8 @@ sha256 the port was based on), `upstream_only` (reviewed, not packaged),
 
 ```sh
 python3 -m unittest discover -s tests -b          # unit tests for the drift tool
-python3 scripts/sync-upstream.py --dry-run --fail-on-train
+python3 scripts/sync-upstream.py --dry-run --github-output /tmp/outputs   # train_pending=...
+python3 scripts/train_gate.py --base origin/main --outputs /tmp/outputs   # on a sync branch
 git clone --depth 1 --filter=blob:none --sparse https://github.com/aurora-silicon/alarm-aurora .alarm
 git -C .alarm sparse-checkout set packages
 python3 scripts/check-payload-drift.py --alarm .alarm                 # report

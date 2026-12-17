@@ -12,9 +12,10 @@ name: Upstream pin sync
 # - keeps one tracking issue for what only a person can do (Rust crates, new
 #   components, files that were ported by hand, unreviewed upstream files).
 #
-# The PR cannot merge while the boot-chain train (kernel, Aura, U-Boot,
-# aurora-bless, Mesa) has an unported change: see the `upstream-gate` job in
-# ci.yml and docs/upstream-sync.md.
+# The PR is a draft, and `upstream-gate` fails, while it changes part of the
+# boot-chain train (kernel, Aura, U-Boot, aurora-bless, Mesa) and the rest is
+# still unported.  A PR that does not touch the train is not held back by that:
+# see scripts/train_gate.py and docs/upstream-sync.md.
 
 on:
   schedule:
@@ -72,6 +73,18 @@ jobs:
             --report "$RUNNER_TEMP/drift.md" \
             --github-output "$GITHUB_OUTPUT"
           { echo; cat "$RUNNER_TEMP/drift.md"; } >> "$RUNNER_TEMP/report.md"
+
+      - name: Boot-chain train gate
+        # Blocked = this change set moves part of the train while the rest is
+        # still unported.  Prepends the banner to the report (PR body, issue).
+        id: train
+        env:
+          PENDING: ${{ steps.sync.outputs.train_pending }}
+          DRIFT_TRAIN: ${{ steps.drift.outputs.drift_train }}
+        run: |
+          python3 scripts/train_gate.py --worktree \
+            --pending "$PENDING" --drift-train "$DRIFT_TRAIN" \
+            --report "$RUNNER_TEMP/report.md" --github-output "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Did anything change?
@@ -107,7 +120,23 @@ jobs:
           commit-message: "chore: sync upstream aurora-silicon pins"
           title: "chore: sync upstream aurora-silicon pins"
           body-path: ${{ runner.temp }}/report.md
-          draft: ${{ steps.sync.outputs.train_blocked == 'true' }}
+          # Only applies when the PR is created; the step below keeps it in sync afterwards.
+          draft: ${{ steps.train.outputs.train_blocked == 'true' }}
+
+      - name: Keep the PR's draft state in step with the train gate
+        # create-pull-request cannot change draft status of an existing PR.
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.cpr.outputs.pull-request-number }}
+          BLOCKED: ${{ steps.train.outputs.train_blocked }}
+        run: |
+          is_draft=$(gh pr view "$PR" --json isDraft --jq .isDraft)
+          if [ "$BLOCKED" = "true" ] && [ "$is_draft" = "false" ]; then
+            gh pr ready "$PR" --undo
+          elif [ "$BLOCKED" != "true" ] && [ "$is_draft" = "true" ]; then
+            gh pr ready "$PR"
+          fi
 
       - name: Run CI on the PR branch
         # A PR opened with GITHUB_TOKEN does not trigger pull_request workflows,

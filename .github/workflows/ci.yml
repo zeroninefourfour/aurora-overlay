@@ -124,26 +124,36 @@ jobs:
 
   upstream-gate:
     name: Upstream sync PR is complete (boot-chain train)
-    # Only the sync bot's branch: it must not merge while kernel, Aura, U-Boot,
-    # aurora-bless and Mesa are not all ported (they ship as one set).
+    # Only the sync bot's branch.  Kernel, Aura, U-Boot, aurora-bless and Mesa ship
+    # as one set, so a PR that changes some of them while others are still
+    # unported must not merge.  A PR that does not touch them is not held back.
     if: >-
       (github.event_name == 'pull_request' && github.head_ref == 'chore/upstream-sync') ||
       (github.event_name == 'workflow_dispatch' && github.ref_name == 'chore/upstream-sync')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           repository: aurora-silicon/alarm-aurora
           path: .alarm
           sparse-checkout: packages
-      - name: Pins of the boot-chain train
+      - name: What is still unported upstream
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/sync-upstream.py --dry-run --fail-on-train --report "$RUNNER_TEMP/sync.md"
-      - name: Payload files of the boot-chain train
-        run: python3 scripts/check-payload-drift.py --alarm .alarm --strict-train
+          python3 scripts/sync-upstream.py --dry-run \
+            --report "$RUNNER_TEMP/sync.md" --github-output "$RUNNER_TEMP/outputs"
+          python3 scripts/check-payload-drift.py --alarm .alarm \
+            --report "$RUNNER_TEMP/drift.md" --github-output "$RUNNER_TEMP/outputs"
+          cat "$RUNNER_TEMP/drift.md" >> "$RUNNER_TEMP/sync.md"
+      - name: Does this PR split the boot chain?
+        run: |
+          git fetch --no-tags origin main
+          python3 scripts/train_gate.py --base origin/main \
+            --outputs "$RUNNER_TEMP/outputs" --report "$RUNNER_TEMP/sync.md" --fail-if-blocked
       - name: Summary
         if: always()
         run: |

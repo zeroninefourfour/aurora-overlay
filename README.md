@@ -259,6 +259,6 @@ Intentionally not ported:
 
 Pins follow `aurora-silicon/alarm-aurora` via a scheduled workflow that opens a
 `chore/upstream-sync` PR. CI fetches/unpacks the changed ebuilds and applies their
-patches, flags stale copied payload files, and blocks the PR while the boot-chain train
-(kernel, aura, U-Boot, aurora-bless, Mesa) is incomplete. See
+patches, flags stale copied payload files, and blocks a PR that would move only part of
+the boot-chain train (kernel, aura, U-Boot, aurora-bless, Mesa). See
 [docs/upstream-sync.md](docs/upstream-sync.md) for how to handle each report.
