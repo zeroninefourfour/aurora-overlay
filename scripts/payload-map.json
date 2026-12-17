@@ -1,0 +1,254 @@
+{
+  "train_components": [
+    "kernel-aurora",
+    "aura",
+    "uboot-aurora",
+    "aurora-bless",
+    "mesa-aurora"
+  ],
+  "train_packages": [
+    "sys-kernel/aurora-sources",
+    "sys-boot/aura",
+    "sys-boot/uboot-aurora",
+    "sys-apps/aurora-bless",
+    "sys-apps/aurora-boot",
+    "media-libs/mesa-aurora",
+    "media-libs/aurora-audio"
+  ],
+  "packages": {
+    "app-emulation/fex-emu-aurora": {
+      "alarm": "fex-emu",
+      "ported": {
+        "README.aurora": "04c1fd18e40814c3aabf8454c7aadff2c4cfb509a0acbf7e491d8346203a063b"
+      },
+      "upstream_only": [
+        "50-aurora-fex-rootfs.conf",
+        "70-aurora-fex-provider.hook",
+        "71-aurora-fex-rootfs.hook",
+        "FEX-x86.conf",
+        "FEX-x86_64.conf",
+        "aurora-fex-provider-up",
+        "aurora-fex-rootfs",
+        "compatibilitytool.vdf",
+        "fex-bundle",
+        "fex-emu.install",
+        "fex-guest-rootfs.mount"
+      ]
+    },
+    "dev-util/mil-hwx-compiler": {
+      "alarm": "mil-hwx-compiler"
+    },
+    "dev-util/omarchy-ane-tools": {
+      "alarm": "omarchy-ane-tools"
+    },
+    "media-libs/aurora-audio": {
+      "alarm": "aurora-audio",
+      "upstream_only": [
+        "0002-legacy-speakers-restore-plan-a-boards.patch",
+        "90-aurora-audio.conf",
+        "README.md",
+        "aurora-audio.hook",
+        "aurora-audio.install",
+        "aurora-speaker-stack",
+        "aurora-speaker-stack.8",
+        "gen-legacy-speakers.py"
+      ]
+    },
+    "media-libs/aurora-flatpak-gl": {
+      "alarm": "aurora-flatpak-gl",
+      "ported": {
+        "aurora-flatpak-gl": "2edcbcbc7f17bcafb04c554333ead98531bb76ed1994d5d35f7d1df89f0d010a",
+        "validate-repository.py": "744d82273dd097a72238ce1700822a4deb27465eb623acdbd535e439cd30a310"
+      },
+      "upstream_only": [
+        "61-aurora-flatpak-x86-exports",
+        "70-aurora-flatpak-gl-x86_64.hook",
+        "aurora-flatpak-gl.install",
+        "aurora-flatpak-x86-exports",
+        "aurora-flatpak-x86-exports.path",
+        "aurora-flatpak-x86-exports.service",
+        "zz-aurora-flatpak-x86-exports.sh"
+      ]
+    },
+    "media-libs/libva-v4l2-request-avd": {
+      "alarm": "libva-v4l2-request-avd"
+    },
+    "media-sound/aurora-speaker-upgrade": {
+      "alarm": "aurora-speaker-upgrade",
+      "upstream_only": [
+        "aurora-speaker-upgrade.install"
+      ]
+    },
+    "media-sound/speakerguardd-v2": {
+      "alarm": "speakerguardd-v2",
+      "upstream_only": [
+        "README.md"
+      ]
+    },
+    "media-video/aurora-camera-denoise": {
+      "alarm": "aurora-camera-denoise",
+      "upstream_only": [
+        "aurora-camera-denoise.install"
+      ]
+    },
+    "net-misc/networkmanager-aurora": {
+      "alarm": "networkmanager-aurora"
+    },
+    "net-wireless/omdrop-awdl": {
+      "alarm": "omdrop-awdl"
+    },
+    "sys-apps/aurora-boot": {
+      "alarm": "aurora-boot",
+      "upstream_only": [
+        "10-aurora-kmod-static-nodes.conf",
+        "90-aurora.conf",
+        "aurora-alarm-keyring.service",
+        "aurora-boot.hook",
+        "aurora-display.install",
+        "aurora-early-kms.install",
+        "aurora-grub.hook",
+        "aurora-install-modules",
+        "aurora-lib-guard",
+        "aurora-lib-guard.hook",
+        "aurora-lib-guard.install",
+        "aurora-lib-guard.service",
+        "aurora-limine-check",
+        "aurora-limine-cmdline",
+        "aurora-limine-confirm.service",
+        "aurora-limine-migrate",
+        "aurora-limine-oneshot",
+        "aurora-limine-update",
+        "aurora-limine.hook",
+        "aurora-limine.initcpio-post",
+        "aurora-ubootvar",
+        "aurora-usb4.install",
+        "initialize-keyring"
+      ]
+    },
+    "sys-apps/aurora-firstboot": {
+      "alarm": "aurora-firstboot",
+      "upstream_only": [
+        "aurora-firstboot.install",
+        "aurora-power-budget.install",
+        "aurora-secboot.install"
+      ]
+    },
+    "sys-apps/aurora-kbd-light": {
+      "alarm": "aurora-kbd-light",
+      "upstream_only": [
+        "aurora-kbd-light.install"
+      ]
+    },
+    "sys-apps/aurora-m5-platform-config": {
+      "alarm": "aurora-m5-platform-config",
+      "upstream_only": [
+        "aurora-m5-platform-config.install"
+      ]
+    },
+    "sys-apps/aurora-system-fixes": {
+      "alarm": "aurora-system-fixes",
+      "upstream_only": [
+        "36-aurora-accel-permissions.hook"
+      ]
+    },
+    "sys-auth/aurora-sep": {
+      "alarm": "aurora-sep",
+      "upstream_only": [
+        "aurora-sep-touchid-pam.hook",
+        "aurora-sep.install",
+        "provenance.json"
+      ]
+    },
+    "sys-auth/aurora-sep-luks": {
+      "alarm": "aurora-sep-luks",
+      "upstream_only": [
+        "aurora-sep-fde-pam.hook",
+        "aurora-sep-luks.install"
+      ]
+    },
+    "sys-auth/fprintd-aurora": {
+      "alarm": "fprintd-aurora",
+      "upstream_only": [
+        "mock-fprintd.py",
+        "pam-test.c",
+        "password-switch.md",
+        "provenance.json",
+        "test_account_gate.py",
+        "test_enroll_capacity.py",
+        "test_password_switch.py"
+      ]
+    },
+    "sys-auth/libfprint-aurora": {
+      "alarm": "libfprint-aurora",
+      "upstream_only": [
+        "provenance.json",
+        "test_interface.py",
+        "test_lockout_reason.py"
+      ]
+    },
+    "sys-firmware/aurora-firmware": {
+      "alarm": "aurora-firmware",
+      "upstream_only": [
+        "aurora-firmware.hook",
+        "aurora-vendor.install"
+      ]
+    },
+    "sys-firmware/aurora-wifi-firmware": {
+      "alarm": "aurora-wifi-firmware",
+      "upstream_only": [
+        "aurora-wifi-firmware.install"
+      ]
+    },
+    "sys-kernel/aurora-sources": {
+      "alarm": "linux-aurora",
+      "rename": {
+        "aurora-universal.config": "config"
+      },
+      "upstream_only": [
+        "50-aurora-user4k.cfg",
+        "aurora-userpages.hook",
+        "bindgen-kernel.py",
+        "rust-toolchain.toml"
+      ]
+    },
+    "sys-power/upower-aurora": {
+      "alarm": "upower-aurora"
+    }
+  },
+  "patch_sets": {
+    "app-emulation/qemu": {
+      "alarm": "qemu-user-static"
+    },
+    "gnome-base/gnome-settings-daemon": {
+      "alarm": "gnome-settings-daemon-aurora"
+    },
+    "gnome-extra/iio-sensor-proxy": {
+      "alarm": "iio-sensor-proxy-aurora"
+    },
+    "kde-plasma/kwin": {
+      "alarm": "kwin-aurora"
+    },
+    "media-plugins/gst-plugins-good": {
+      "alarm": "gst-plugins-good"
+    },
+    "media-video/ffmpeg": {
+      "alarm": "ffmpeg",
+      "upstream_only": [
+        "0001-Add-av_stream_get_first_dts-for-Chromium.patch"
+      ]
+    },
+    "media-video/pipewire": {
+      "alarm": "pipewire"
+    },
+    "sys-power/power-profiles-daemon": {
+      "alarm": "power-profiles-daemon"
+    },
+    "x11-drivers/nvidia-drivers-620.85.02": {
+      "alarm": "nvidia-open-aurora-dkms",
+      "transform": "kernel-module-source"
+    },
+    "x11-wm/mutter": {
+      "alarm": "mutter-aurora"
+    }
+  }
+}
