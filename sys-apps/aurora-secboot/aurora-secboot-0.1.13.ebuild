@@ -12,7 +12,7 @@
 
 EAPI=8
 
-COMMIT="af3bab30797d047de2e5ef22f83f709617b07cbd"
+COMMIT="95c98aad346f0e4bd5719c03530b5db0550f55a4"
 
 DESCRIPTION="Signed unified kernel images for the Aurora secure boot path"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"
