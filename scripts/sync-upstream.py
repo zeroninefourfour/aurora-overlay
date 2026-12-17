@@ -86,6 +86,15 @@ FORCE_MANUAL_PKGS = {
     "sys-auth/libfprint-aurora",     # pinned git-r3 due to Freedesktop Anubis
 }
 
+def load_train_components(repo_root: Path) -> set[str]:
+    """Components alarm-aurora releases together (boot chain); see payload-map.json."""
+    try:
+        data = json.loads((repo_root / "scripts" / "payload-map.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    return set(data.get("train_components", []))
+
+
 GENTOO_PV_RE = re.compile(
     r"^[0-9]+(\.[0-9]+)*[a-z]?(_(alpha|beta|pre|rc|p)[0-9]*)*(-r[0-9]+)?$"
 )
@@ -319,12 +328,19 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Do not modify files or download tarballs")
     ap.add_argument("--report", type=Path, help="Write Markdown report to this path")
     ap.add_argument("--github-output", type=Path, help="Append key=value outputs for GitHub Actions")
+    ap.add_argument(
+        "--fail-on-train",
+        action="store_true",
+        help="Exit 1 when a boot-chain train component still has an unported change (merge gate)",
+    )
     args = ap.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
     local_sources_path = repo_root / "scripts" / "sources.json"
     local_sources = json.loads(local_sources_path.read_text(encoding="utf-8"))
     upstream_sources = fetch_upstream_sources()
+    train = load_train_components(repo_root)
+    pending: set[str] = set()  # components with a change this script cannot apply
 
     auto_updated: list[str] = []
     manual_items: list[str] = []
@@ -336,6 +352,7 @@ def main() -> int:
         new = upstream_sources.get(name)
 
         if new is None:
+            pending.add(name)
             manual_items.append(
                 f"| `{name}` | `{old.get('version', '?')}` | **removed upstream** |"
             )
@@ -344,6 +361,7 @@ def main() -> int:
         pkgs = COMPONENT_MAP.get(name)
 
         if old is None and not pkgs:
+            pending.add(name)
             manual_items.append(
                 f"| `{name}` | — | **new upstream component** `{new.get('version', '?')}` @ `{new.get('commit', '')[:12]}` |"
             )
@@ -356,6 +374,7 @@ def main() -> int:
             continue
 
         if not pkgs:
+            pending.add(name)
             manual_items.append(
                 f"| `{name}` | `{old_ver}` @ `{old_commit[:12]}` | `{new_ver}` @ `{new_commit[:12]}` (not mapped in overlay) |"
             )
@@ -379,11 +398,13 @@ def main() -> int:
                 pass
             elif status == "manual":
                 all_ok = False
+                pending.add(name)
                 manual_items.append(
                     f"| `{name}` (`{pkg}`) | `{old_ver}` @ `{old_commit[:12]}` | `{new_ver}` @ `{new_commit[:12]}` — {detail} |"
                 )
             else:
                 all_ok = False
+                pending.add(name)
                 errors.append(f"- {detail}")
 
         if all_ok and (any_updated or all(
@@ -401,7 +422,17 @@ def main() -> int:
 
     patch_commits = fetch_recent_patch_commits(days=7)
 
+    train_pending = sorted(pending & train)
     report_lines: list[str] = ["## Upstream Aurora Silicon Sync Summary", ""]
+    if train_pending:
+        report_lines.extend([
+            "> **Merge blocked: the boot-chain train is incomplete.** These components changed upstream but "
+            "need a manual port: " + ", ".join(f"`{c}`" for c in train_pending) + ". "
+            "Kernel, Aura, U-Boot, aurora-bless and Mesa are released together by alarm-aurora; "
+            "merging only part of them gives a mismatched boot chain. Port them first "
+            "(see `docs/upstream-sync.md`), then re-run this workflow.",
+            "",
+        ])
     if auto_updated:
         report_lines.append("### Auto-bumped packages")
         report_lines.extend(auto_updated)
@@ -438,7 +469,14 @@ def main() -> int:
         with args.github_output.open("a", encoding="utf-8") as fh:
             fh.write(f"has_changes={'true' if has_changes else 'false'}\n")
             fh.write(f"has_manual={'true' if has_manual else 'false'}\n")
+            fh.write(f"train_blocked={'true' if train_pending else 'false'}\n")
 
+    if args.fail_on_train and train_pending:
+        print(
+            "boot-chain train incomplete, unported: " + ", ".join(train_pending),
+            file=sys.stderr,
+        )
+        return 1
     return 1 if errors else 0
 
 
