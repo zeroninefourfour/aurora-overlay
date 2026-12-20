@@ -67,7 +67,7 @@ RUST_MIN_VER="1.85.0"
 
 inherit cargo meson python-any-r1
 
-COMMIT="64e8a270a70550f285b059c0f15790ddab4cf34b"
+COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
 
 DESCRIPTION="Aurora Asahi Gallium, Zink and Honeykrisp drivers (pinned mesa)"
 HOMEPAGE="https://github.com/aurora-silicon/mesa"

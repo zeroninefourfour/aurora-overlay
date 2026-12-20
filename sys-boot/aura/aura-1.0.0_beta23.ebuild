@@ -56,12 +56,8 @@ RUST_REQ_USE="rust-src,rust_sysroots_aarch64_unknown_none"
 inherit cargo python-any-r1
 
 # v1.0.0b21.2
-COMMIT="f05476d78a5895096ebc2177796628c6c24ca3ac"
-# Commits between tag v1.0.0b21 (4dbe902) and COMMIT.  Upstream's version.sh
-# (and alarm-aurora's PKGBUILD) label such builds <VERSION>-<count>-g<commit>
-# so Stage 2 downgrade checks can order builds within a release.  The
-# codeload tarball has no .git, so spell the count out.
-COMMITS_SINCE_RELEASE=10
+COMMIT="11f47bfdc777da4dbbc44524ffe83883099c4c5e"
+# Exact tag v1.0.0b23 matches COMMIT; AURA_VERSION_TAG uses VERSION verbatim.
 
 DESCRIPTION="Aurora Silicon bootloader for Apple Silicon (m1n1 fork)"
 HOMEPAGE="https://github.com/aurora-silicon/aura"
@@ -109,7 +105,7 @@ src_prepare() {
 }
 
 src_compile() {
-	export AURA_VERSION_TAG="$(cat VERSION)-${COMMITS_SINCE_RELEASE}-g${COMMIT:0:8}"
+	export AURA_VERSION_TAG="$(cat VERSION)"
 	# ESP_STAGE2=1 selects the ESP-loaded Stage 2 image (see header).
 	if use clang; then
 		emake RELEASE=1 CHAINLOADING=1 ESP_STAGE2=1 USE_CLANG=1 BUILTIN_LOGO=aurora

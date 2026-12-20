@@ -74,7 +74,7 @@ CRATES="
 inherit cargo optfeature systemd
 
 # 0.4.4.aurora7
-COMMIT="b9b9d159792cb99e6d3ba6d6c8797a0371bedd8c"
+COMMIT="811207d80275505c82d15e937822433f01c00ad0"
 
 DESCRIPTION="Aurora startup-volume selector, NVRAM and Bluetooth sync tools"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-bless"

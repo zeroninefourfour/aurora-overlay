@@ -7,7 +7,7 @@
 
 EAPI=8
 
-COMMIT="95c98aad346f0e4bd5719c03530b5db0550f55a4"
+COMMIT="661f308941e2331d4dc404cbcc8896e8e7a638fe"
 
 DESCRIPTION="GameMode defaults for Apple silicon Macs (Aurora)"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"

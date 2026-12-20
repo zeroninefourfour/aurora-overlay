@@ -111,6 +111,17 @@ build. Programs started afterwards use the new provider. A bind still in use
 stays mounted below the new one, and goes at the next change once it is idle.
 A FEXServer keeps the RootFS it started with until its last x86 program exits.
 
+## Flatpak sandbox socket and lock isolation
+
+Inside a Flatpak sandbox (`/.flatpak-info` present), FEX parses `[Instance]`
+`instance-id` and isolates both the default per-UID FEXServer socket
+(`<uid>.flatpak-<instance-id>.FEXServer.Socket`, falling back to
+`<uid>.flatpak.FEXServer.Socket`) and the server lock file
+(`Server.flatpak-<instance-id>.lock`, falling back to `Server.flatpak.lock`),
+so host x86 programs (including Steam/Proton) and separate x86_64 Flatpak
+sandboxes (including different runtime branches) do not collide on one
+FEXServer or lock file even with `--share=network` and `--filesystem=home`.
+
 ## Thunks
 
-This build has no host library thunks (as the FEX-Emu package it replaces).
+This Gentoo build currently compiles with `-DBUILD_THUNKS=OFF` and does not bundle the `fex-bundle` snapshot or host/guest Vulkan/vDSO thunks from alarm-aurora.

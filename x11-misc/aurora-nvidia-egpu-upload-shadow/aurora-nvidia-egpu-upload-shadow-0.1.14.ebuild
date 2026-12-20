@@ -8,7 +8,7 @@ inherit python-any-r1 toolchain-funcs
 
 # Same aurora-platform commit as x11-misc/aurora-nvidia-egpu (alarm-aurora
 # packages/aurora-nvidia-egpu-upload-shadow 0.1.14).
-COMMIT="ae5bbbdc7c3c4a43c67ee13f724c567976139e85"
+COMMIT="661f308941e2331d4dc404cbcc8896e8e7a638fe"
 
 DESCRIPTION="Opt-in Vulkan upload-shadow ICD shim for Thunderbolt/USB4 NVIDIA eGPUs"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"

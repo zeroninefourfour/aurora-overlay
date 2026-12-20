@@ -3,7 +3,7 @@
 
 EAPI=8
 
-COMMIT="0d7bb188f8818ce4d53e786d2b58d196804aa431"
+COMMIT="661f308941e2331d4dc404cbcc8896e8e7a638fe"
 
 DESCRIPTION="HDMI-CEC TV power, input switch, and volume control for Apple Silicon built-in HDMI"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"

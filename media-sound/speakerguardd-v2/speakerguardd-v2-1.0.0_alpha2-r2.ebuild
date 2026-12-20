@@ -53,7 +53,7 @@ CRATES="
 
 inherit cargo python-single-r1 systemd
 
-COMMIT="9d5f572d732cf6aa50efe0da24b0b89085f198e6"
+COMMIT="d08c18e319de955667de75700a77b5943127c8aa"
 
 DESCRIPTION="In-graph speaker protection for Apple Silicon Macs (speakerguardd 1.0)"
 HOMEPAGE="https://github.com/aurora-silicon/speakerguardd"
@@ -82,9 +82,6 @@ BDEPEND="${PYTHON_DEPS}"
 # speakerguardd#422 (a49badc4, merged as d1374a5f): the session tests no
 # longer read the build host's device tree, which failed the CardOrder waits.
 # alarm-aurora applies it too; drop it with the next pin past d1374a5f.
-PATCHES=(
-	"${FILESDIR}/0001-session-keep-the-host-device-tree-out-of-the-CardOrder-waits.patch"
-)
 
 pkg_setup() {
 	python-single-r1_pkg_setup

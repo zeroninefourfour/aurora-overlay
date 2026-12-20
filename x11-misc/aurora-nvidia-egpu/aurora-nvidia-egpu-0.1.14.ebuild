@@ -3,7 +3,7 @@
 
 EAPI=8
 
-COMMIT="ae5bbbdc7c3c4a43c67ee13f724c567976139e85"
+COMMIT="661f308941e2331d4dc404cbcc8896e8e7a638fe"
 
 DESCRIPTION="Opt-in Thunderbolt/USB4 NVIDIA eGPU bring-up and desktop session integration"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"

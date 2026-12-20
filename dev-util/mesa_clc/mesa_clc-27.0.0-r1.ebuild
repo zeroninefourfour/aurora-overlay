@@ -19,7 +19,7 @@ PYTHON_COMPAT=( python3_{12..15} )
 
 inherit llvm-r2 meson python-any-r1
 
-COMMIT="64e8a270a70550f285b059c0f15790ddab4cf34b"
+COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
 
 DESCRIPTION="Aurora mesa CL compilers (mesa_clc, asahi_clc, vtn_bindgen2)"
 HOMEPAGE="https://github.com/aurora-silicon/mesa"

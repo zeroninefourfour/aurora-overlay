@@ -43,6 +43,7 @@ src_install() {
 	doexe "${FILESDIR}/aurora-sep-ready"
 	doexe "${FILESDIR}/aurora-sep-greeter-fingerprint"
 	newexe "${FILESDIR}/sensor-present" aurora-sep-sensor-present
+	doexe "${FILESDIR}/aurora-sep-identity-mirror"
 
 	dobin "${FILESDIR}/aurora-sep"
 	dobin "${FILESDIR}/aurora-touchid-setup"
@@ -53,8 +54,9 @@ src_install() {
 	doexe "${FILESDIR}/touchid-pam"
 
 	local u
-	for u in aurora-sep.service aurora-sep-ready.service aurora-sep.timer 		aurora-sep-greeter-fingerprint.service aurora-touchid-setup.service; do
-		sed -e 's|/usr/local/sbin/|/usr/libexec/|g' 			-e 's|^ExecStart=/usr/sbin/|ExecStart=/usr/bin/|' 			"${FILESDIR}/${u}" > "${T}/${u}" || die
+	for u in aurora-sep.service aurora-sep-ready.service aurora-sep.timer 		aurora-sep-greeter-fingerprint.service aurora-touchid-setup.service aurora-sep-identity-mirror.service; do
+		sed -e 's|/usr/local/sbin/|/usr/libexec/|g' 			-e 's|^ExecStart=/usr/sbin/|ExecStart=/usr/bin/|' \
+			-e "s|/usr/share/doc/aurora-sep/|/usr/share/doc/${PF}/|g" 			"${FILESDIR}/${u}" > "${T}/${u}" || die
 		systemd_dounit "${T}/${u}"
 	done
 

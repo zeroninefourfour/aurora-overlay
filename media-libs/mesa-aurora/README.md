@@ -2,7 +2,7 @@
 
 `mesa-aurora-27.0.0.ebuild` in this directory is a real ebuild now.
 Aurora Mesa is a *pin*, not a fork with patches: `aurora-silicon/mesa`
-commit `64e8a270a70550f285b059c0f15790ddab4cf34b`, version 27.0.0,
+commit `ff856dd1a70550f285b059c0f15790ddab4cf34b`, version 27.0.0,
 matched to the DRM UAPI in the pinned Aurora kernel.
 
 ## How the port is shaped
@@ -22,7 +22,7 @@ split, so the port follows it:
 - The invariant alarm checks in its `check()` — no installed `.so`
   may have a NEEDED entry for libLLVM or libSPIRV-Tools — runs at the
   end of `src_install` here, and `src_test` verifies the Honeykrisp
-  version string `(git-64e8a270a7), Borealis`.
+  version string `(git-ff856dd1a7), Borealis`.
 
 ## Not yet ported from the alarm pkgbase
 

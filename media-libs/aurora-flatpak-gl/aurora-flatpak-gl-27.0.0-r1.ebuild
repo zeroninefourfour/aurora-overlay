@@ -28,8 +28,8 @@ HOMEPAGE="https://github.com/aurora-silicon/alarm-aurora"
 S="${WORKDIR}"
 
 # Must stay in lockstep with media-libs/mesa-aurora-${PV} and scripts/sources.json.
-COMMIT="64e8a270a70550f285b059c0f15790ddab4cf34b"
-MESA_SHA256="5c48a012c227a170773b7d17d955680ecaa484b9fc15c7295b43104e6b4fc217"
+COMMIT="ff856dd1b10b1cb9e487f07a34c029a606217626"
+MESA_SHA256="6904a36b38ab8eca2c58209dadfaabb0666306f45b2e0104f1b5ffc03fee8f1c"
 
 LICENSE="MIT"
 SLOT="0"

@@ -19,7 +19,7 @@
     "app-emulation/fex-emu-aurora": {
       "alarm": "fex-emu",
       "ported": {
-        "README.aurora": "04c1fd18e40814c3aabf8454c7aadff2c4cfb509a0acbf7e491d8346203a063b"
+        "README.aurora": "70a575bc0e47a8a4800f4332e95918b0415944981ae5bbfb358440c5859f6ada"
       },
       "upstream_only": [
         "50-aurora-fex-rootfs.conf",
@@ -226,7 +226,11 @@
       "alarm": "iio-sensor-proxy-aurora"
     },
     "kde-plasma/kwin": {
-      "alarm": "kwin-aurora"
+      "alarm": "kwin-aurora",
+      "upstream_only": [
+        "0007-map-xf86info.patch",
+        "610e4f3b0fa4c97838f28c981321e8ec2068aef2.patch"
+      ]
     },
     "media-plugins/gst-plugins-good": {
       "alarm": "gst-plugins-good"
