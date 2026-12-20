@@ -25,7 +25,7 @@ S="${WORKDIR}/camera-denoise-${_COMMIT}"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~arm64"
+KEYWORDS="-* ~arm64"
 IUSE="+framing test"
 RESTRICT="!test? ( test )"
 

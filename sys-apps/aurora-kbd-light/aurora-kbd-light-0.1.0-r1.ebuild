@@ -25,7 +25,7 @@ S="${WORKDIR}/kbd-light-${_COMMIT}"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~arm64"
+KEYWORDS="-* ~arm64"
 # Tests replay recorded sensor traces through the display-light model.
 IUSE="test"
 RESTRICT="!test? ( test )"
