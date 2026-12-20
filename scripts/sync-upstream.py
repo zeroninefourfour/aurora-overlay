@@ -42,7 +42,6 @@ COMPONENT_MAP: dict[str, list[str]] = {
     "aura": ["sys-boot/aura"],
     "uboot-aurora": ["sys-boot/uboot-aurora"],
     "mesa-aurora": ["dev-util/mesa_clc", "media-libs/mesa-aurora", "media-libs/aurora-flatpak-gl"],
-    "speakerguardd": ["sys-apps/speakerguardd"],
     "speakerguardd-v2": ["media-sound/speakerguardd-v2"],
     "aurora-speaker-upgrade": ["media-sound/aurora-speaker-upgrade"],
     "aurora-camera-denoise": ["media-video/aurora-camera-denoise"],

@@ -219,6 +219,12 @@
     "app-emulation/qemu": {
       "alarm": "qemu-user-static"
     },
+    "dev-libs/libinput": {
+      "alarm": "libinput",
+      "upstream_only": [
+        "test-apple-landing.c"
+      ]
+    },
     "gnome-base/gnome-settings-daemon": {
       "alarm": "gnome-settings-daemon-aurora"
     },
@@ -235,6 +241,9 @@
     "media-plugins/gst-plugins-good": {
       "alarm": "gst-plugins-good"
     },
+    "media-sound/alsa-utils": {
+      "alarm": "alsa-utils-aurora"
+    },
     "media-video/ffmpeg": {
       "alarm": "ffmpeg",
       "upstream_only": [
@@ -244,8 +253,27 @@
     "media-video/pipewire": {
       "alarm": "pipewire"
     },
+    "net-wireless/iwd": {
+      "alarm": "iwd-aurora",
+      "upstream_only": [
+        "0001-rrm-fix-stack-buffer-overflow-in-rrm_report_beacon_r.patch",
+        "0001-use-network-group-for-unprivileged-access.diff",
+        "0002-ie-fix-off-by-one-in-HE-Capabilities-Channel-Width-S.patch",
+        "0003-ft-fix-mde_equal-self-comparison-and-type-mismatch.patch",
+        "0004-ie-fix-uint8_t-underflow-in-FTE-sub-element-parser.patch"
+      ]
+    },
     "sys-power/power-profiles-daemon": {
       "alarm": "power-profiles-daemon"
+    },
+    "sys-process/btop": {
+      "alarm": "btop",
+      "upstream_only": [
+        "btop.install"
+      ]
+    },
+    "x11-base/xwayland": {
+      "alarm": "xorg-xwayland-aurora"
     },
     "x11-drivers/nvidia-drivers-620.85.02": {
       "alarm": "nvidia-open-aurora-dkms",

@@ -69,14 +69,6 @@
     "archive_root": "mesa-ff856dd1b10b1cb9e487f07a34c029a606217626",
     "sha256": "6904a36b38ab8eca2c58209dadfaabb0666306f45b2e0104f1b5ffc03fee8f1c"
   },
-  "speakerguardd": {
-    "repository": "https://github.com/aurora-silicon/speakerguardd",
-    "commit": "0287029648842be7b62ce9869ceaf5dbe9555831",
-    "version": "0.1.12",
-    "source_url": "https://codeload.github.com/aurora-silicon/speakerguardd/tar.gz/0287029648842be7b62ce9869ceaf5dbe9555831",
-    "archive_root": "speakerguardd-0287029648842be7b62ce9869ceaf5dbe9555831",
-    "sha256": "2692684c895396aec23fec34d1b9a71f789bbc2a58f35104470a66869f4fca77"
-  },
   "speakerguardd-v2": {
     "repository": "https://github.com/aurora-silicon/speakerguardd",
     "commit": "d08c18e319de955667de75700a77b5943127c8aa",
