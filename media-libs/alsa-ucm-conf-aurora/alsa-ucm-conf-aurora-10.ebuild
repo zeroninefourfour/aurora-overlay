@@ -8,7 +8,7 @@
 
 EAPI=8
 
-COMMIT="f2be3f4cffc2069a9416e00cb4ce574a5e0ec3f6"
+COMMIT="b1584eef19460f94f270f11e1302ca99cadba7e8"
 
 DESCRIPTION="ALSA UCM configuration for Apple Silicon devices (Aurora pin)"
 HOMEPAGE="https://github.com/aurora-silicon/alsa-ucm-conf-asahi"

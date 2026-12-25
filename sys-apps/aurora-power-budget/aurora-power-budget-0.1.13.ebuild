@@ -6,7 +6,7 @@
 
 EAPI=8
 
-COMMIT="661f308941e2331d4dc404cbcc8896e8e7a638fe"
+COMMIT="94ff350e9f6370fc8ecc8263f1b17cd84c3f77af"
 
 DESCRIPTION="CPU power budget for the power-saver profile on Apple silicon (Aurora)"
 HOMEPAGE="https://github.com/aurora-silicon/aurora-platform"
