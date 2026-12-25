@@ -9,7 +9,7 @@ EAPI=8
 PYTHON_COMPAT=( python3_{11..15} )
 inherit python-any-r1 toolchain-funcs
 
-COMMIT="e03891d1dcb80f94cd7c6f3c7221678547e7c1d2"
+COMMIT="e4210140203277a7bed9546da5e958fd53d15e81"
 
 DESCRIPTION="Aurora Silicon fork of Das U-Boot for Apple Silicon"
 HOMEPAGE="https://github.com/aurora-silicon/u-boot"

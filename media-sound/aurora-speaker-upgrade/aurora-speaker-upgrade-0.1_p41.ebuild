@@ -7,7 +7,7 @@ PYTHON_COMPAT=( python3_{11..14} )
 
 inherit python-single-r1 systemd
 
-COMMIT="d08c18e319de955667de75700a77b5943127c8aa"
+COMMIT="2be6c1831cd503a1f8ff9d3e816c35935c02aeaa"
 
 DESCRIPTION="Fetch Apple audio tuning and switch Mac speakers to speakerguardd v2"
 HOMEPAGE="https://github.com/aurora-silicon/speakerguardd/tree/v2/packaging/upgrade"
